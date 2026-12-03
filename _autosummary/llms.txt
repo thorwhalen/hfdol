@@ -5,7 +5,8 @@
 
 ## Pages in this subsection
 
-- [hfdol](hfdol.html.md): Huggingface interface
+- [hfdol](hfdol.html.md): Huggingface interface.
+- [hfdol.viewer](hfdol.viewer.html.md): Look inside a Hugging Face dataset without downloading it: the dataset viewer.
 - [hfdol.base](hfdol.base.html.md): Base functionality for hfdol.
 - [hfdol.deploy](hfdol.deploy.html.md): Deploy webapps to HuggingFace Spaces.
 

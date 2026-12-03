@@ -2,18 +2,18 @@
 
 # About this build
 
-This documentation was built on **2026-09-22 14:36 UTC** from commit <a href="https://github.com/thorwhalen/hfdol/commit/d634c6bb261f8d7a3702e769bcade2c86c8d08a6"><code>d634c6b</code></a> on branch <code>main</code>, for **hfdol 0.1.20** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-03 10:30 UTC** from commit <a href="https://github.com/thorwhalen/hfdol/commit/c5ca0150b8b2781420cf5c3a050b1346389df7b4"><code>c5ca015</code></a> on branch <code>main</code>, for **hfdol 0.1.21** (from <code>pyproject.toml</code>).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.1.20) is behind the latest release on PyPI (0.1.21): `pip install hfdol` gives newer code than these docs describe.
+- The documented version (0.1.21) is behind the latest release on PyPI (0.1.22): `pip install hfdol` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                         |
 |---------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/hfdol/commit/d634c6bb261f8d7a3702e769bcade2c86c8d08a6"><code>d634c6bb261f8d7a3702e769bcade2c86c8d08a6</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/hfdol/commit/c5ca0150b8b2781420cf5c3a050b1346389df7b4"><code>c5ca0150b8b2781420cf5c3a050b1346389df7b4</code></a> |
 | Branch              | <code>main</code>                                                                                                                                       |
 | Tags at this commit | none                                                                                                                                                    |
 | Working tree        | clean                                                                                                                                                   |
@@ -24,18 +24,18 @@ The documentation and the package may be misaligned:
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/hfdol</code>                                                              |
-| Run          | <a href="https://github.com/thorwhalen/hfdol/actions/runs/35741246649">35741246649</a>     |
+| Run          | <a href="https://github.com/thorwhalen/hfdol/actions/runs/47086506360">47086506360</a>     |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>d634c6bb261f8d7a3702e769bcade2c86c8d08a6</code> (in the history of the built commit) |
+| Event commit | <code>c5ca0150b8b2781420cf5c3a050b1346389df7b4</code> (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.12  |
-| Sphinx   | 9.1.0   |
+| epythet  | 0.2.25  |
+| Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
-| Python   | 3.12.14 |
+| Python   | 3.12.16 |
 
 ## Configuration as resolved
 
@@ -51,14 +51,14 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/hfdol/0.1.21/">0.1.21</a>, newer than the documented version (0.1.20).
+Latest release: <a href="https://pypi.org/project/hfdol/0.1.22/">0.1.22</a>, newer than the documented version (0.1.21).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/hfdol && cd hfdol
-git checkout d634c6bb261f8d7a3702e769bcade2c86c8d08a6
-pip install "epythet==0.2.12"
+git checkout c5ca0150b8b2781420cf5c3a050b1346389df7b4
+pip install "epythet==0.2.25"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

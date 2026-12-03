@@ -52,7 +52,7 @@ your write token elsewhere, pass `token=...` to any function explicitly.
 | [`BuildResult`](#hfdol.deploy.BuildResult)(final_stage, elapsed_seconds[, ...])   | Outcome of waiting for a Space build.   |
 |-----------------------------------------------------------------------------------------------------|-----------------------------------------|
 
-### *class* hfdol.deploy.BuildResult(final_stage, elapsed_seconds, timed_out=False, stages_seen=<factory>)
+### *class* hfdol.deploy.BuildResult(final_stage, elapsed_seconds, timed_out=False, stages_seen=list())
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 

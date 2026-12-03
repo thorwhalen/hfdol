@@ -29,7 +29,8 @@
 <meta content="About this build | hfdol" property="og:title"/>
 <meta content="About this build | hfdol" name="twitter:title"/>
 <link href="_static/pygments.css?v=d75fae25" rel="stylesheet" type="text/css"/>
-<link href="_static/theme.css?v=d6d7c91b" rel="stylesheet" type="text/css"/>
+<link href="_static/theme.css?v=009055c6" rel="stylesheet" type="text/css"/>
+<link href="_static/sphinx_autodoc_typehints.css?v=057ac668" rel="stylesheet" type="text/css"/>
 <link href="_static/copybutton.css?v=76b2166b" rel="stylesheet" type="text/css"/>
 <link href="_static/epythet.css?v=089a7bd0" rel="stylesheet" type="text/css"/>
 <link href="search.html" rel="search" title="Search"/>
@@ -81,6 +82,7 @@
 <ul>
 <li class="toctree-l1" x-data="{ expanded: $el.classList.contains('current') ? true : false }"><a :class="{ 'expanded' : expanded }" @click="expanded = !expanded" class="reference internal expandable" href="api.html">API reference<button @click.prevent.stop="expanded = !expanded" type="button" x-cloak=""><span class="sr-only"></span><svg fill="currentColor" height="18px" stroke="none" viewbox="0 0 24 24" width="18px" xmlns="http://www.w3.org/2000/svg"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></button></a><ul x-cloak="" x-show="expanded">
 <li class="toctree-l2" x-data="{ expanded: $el.classList.contains('current') ? true : false }"><a :class="{ 'expanded' : expanded }" @click="expanded = !expanded" class="reference internal expandable" href="_autosummary/hfdol.html">hfdol<button @click.prevent.stop="expanded = !expanded" type="button" x-cloak=""><span class="sr-only"></span><svg fill="currentColor" height="18px" stroke="none" viewbox="0 0 24 24" width="18px" xmlns="http://www.w3.org/2000/svg"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></button></a><ul x-cloak="" x-show="expanded">
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/hfdol.viewer.html">hfdol.viewer</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/hfdol.base.html">hfdol.base</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/hfdol.deploy.html">hfdol.deploy</a></li>
 </ul>
@@ -113,12 +115,12 @@
 
 <section id="about-this-build">
 <h1>About this build<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#about-this-build">¶</a></h1>
-<p>This documentation was built on <strong>2026-09-22 14:36 UTC</strong> from commit <a href="https://github.com/thorwhalen/hfdol/commit/d634c6bb261f8d7a3702e769bcade2c86c8d08a6"><code>d634c6b</code></a> on branch <code>main</code>, for <strong>hfdol 0.1.20</strong> (from <code>pyproject.toml</code>).</p>
+<p>This documentation was built on <strong>2026-12-03 10:30 UTC</strong> from commit <a href="https://github.com/thorwhalen/hfdol/commit/c5ca0150b8b2781420cf5c3a050b1346389df7b4"><code>c5ca015</code></a> on branch <code>main</code>, for <strong>hfdol 0.1.21</strong> (from <code>pyproject.toml</code>).</p>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
 <p>The documentation and the package may be misaligned:</p>
 <ul class="simple">
-<li><p>The documented version (0.1.20) is behind the latest release on PyPI (0.1.21): <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">hfdol</span></code> gives newer code than these docs describe.</p></li>
+<li><p>The documented version (0.1.21) is behind the latest release on PyPI (0.1.22): <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">hfdol</span></code> gives newer code than these docs describe.</p></li>
 </ul>
 </div>
 <section id="source">
@@ -131,7 +133,7 @@
 </thead>
 <tbody>
 <tr class="row-even"><td><p>Commit</p></td>
-<td><p><a href="https://github.com/thorwhalen/hfdol/commit/d634c6bb261f8d7a3702e769bcade2c86c8d08a6"><code>d634c6bb261f8d7a3702e769bcade2c86c8d08a6</code></a></p></td>
+<td><p><a href="https://github.com/thorwhalen/hfdol/commit/c5ca0150b8b2781420cf5c3a050b1346389df7b4"><code>c5ca0150b8b2781420cf5c3a050b1346389df7b4</code></a></p></td>
 </tr>
 <tr class="row-odd"><td><p>Branch</p></td>
 <td><p><code>main</code></p></td>
@@ -161,13 +163,13 @@
 <td><p><code>thorwhalen/hfdol</code></p></td>
 </tr>
 <tr class="row-odd"><td><p>Run</p></td>
-<td><p><a href="https://github.com/thorwhalen/hfdol/actions/runs/35741246649">35741246649</a></p></td>
+<td><p><a href="https://github.com/thorwhalen/hfdol/actions/runs/47086506360">47086506360</a></p></td>
 </tr>
 <tr class="row-even"><td><p>Ref</p></td>
 <td><p><code>refs/heads/main</code></p></td>
 </tr>
 <tr class="row-odd"><td><p>Event commit</p></td>
-<td><p><code>d634c6bb261f8d7a3702e769bcade2c86c8d08a6</code> (in the history of the built commit)</p></td>
+<td><p><code>c5ca0150b8b2781420cf5c3a050b1346389df7b4</code> (in the history of the built commit)</p></td>
 </tr>
 </tbody>
 </table>
@@ -182,16 +184,16 @@
 </thead>
 <tbody>
 <tr class="row-even"><td><p>epythet</p></td>
-<td><p>0.2.12</p></td>
+<td><p>0.2.25</p></td>
 </tr>
 <tr class="row-odd"><td><p>Sphinx</p></td>
-<td><p>9.1.0</p></td>
+<td><p>9.1.1</p></td>
 </tr>
 <tr class="row-even"><td><p>docutils</p></td>
 <td><p>0.22.4</p></td>
 </tr>
 <tr class="row-odd"><td><p>Python</p></td>
-<td><p>3.12.14</p></td>
+<td><p>3.12.16</p></td>
 </tr>
 </tbody>
 </table>
@@ -231,14 +233,14 @@
 </section>
 <section id="package-on-pypi">
 <h2>Package on PyPI<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#package-on-pypi" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#package-on-pypi'">¶</a></h2>
-<p>Latest release: <a href="https://pypi.org/project/hfdol/0.1.21/">0.1.21</a>, newer than the documented version (0.1.20).</p>
+<p>Latest release: <a href="https://pypi.org/project/hfdol/0.1.22/">0.1.22</a>, newer than the documented version (0.1.21).</p>
 </section>
-<section id="site"><h2>Site</h2><table class="docutils align-default"><tbody><tr><td><p>Modules documented</p></td><td><p>3</p></td></tr><tr><td><p>Objects documented</p></td><td><p>20</p></td></tr></tbody></table></section>
+<section id="site"><h2>Site</h2><table class="docutils align-default"><tbody><tr><td><p>Modules documented</p></td><td><p>4</p></td></tr><tr><td><p>Objects documented</p></td><td><p>43</p></td></tr></tbody></table></section>
 <section id="reproduce">
 <h2>Reproduce<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#reproduce" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#reproduce'">¶</a></h2>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><code><span id="line-1">git<span class="w"> </span>clone<span class="w"> </span>https://github.com/thorwhalen/hfdol<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>hfdol
-</span><span id="line-2">git<span class="w"> </span>checkout<span class="w"> </span>d634c6bb261f8d7a3702e769bcade2c86c8d08a6
-</span><span id="line-3">pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"epythet==0.2.12"</span>
+</span><span id="line-2">git<span class="w"> </span>checkout<span class="w"> </span>c5ca0150b8b2781420cf5c3a050b1346389df7b4
+</span><span id="line-3">pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"epythet==0.2.25"</span>
 </span><span id="line-4">epythet<span class="w"> </span>quickstart<span class="w"> </span>.<span class="w"> </span>--ignore<span class="w"> </span>tests/<span class="w"> </span>scrap/<span class="w"> </span>examples/
 </span></code></pre></div>
 </div>
@@ -267,11 +269,11 @@
 </div>
 </footer>
 </div>
-<script src="_static/documentation_options.js?v=17aaaefc"></script>
+<script src="_static/documentation_options.js?v=b3d22ae5"></script>
 <script src="_static/doctools.js?v=fd6eb6e6"></script>
 <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="_static/clipboard.min.js?v=a7894cd8"></script>
 <script src="_static/copybutton.js?v=fd10adb8"></script>
-<script defer="defer" src="_static/theme.js?v=5db23cf8"></script>
+<script defer="defer" src="_static/theme.js?v=49cc6205"></script>
 </body>
 </html>

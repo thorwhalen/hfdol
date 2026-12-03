@@ -29,7 +29,8 @@
   <meta property="og:title" content="hfdol.base | hfdol" />
   <meta name="twitter:title" content="hfdol.base | hfdol" />
   <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
-  <link rel="stylesheet" type="text/css" href="../../_static/theme.css?v=d6d7c91b" />
+  <link rel="stylesheet" type="text/css" href="../../_static/theme.css?v=009055c6" />
+  <link rel="stylesheet" type="text/css" href="../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
   <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
   <link rel="stylesheet" type="text/css" href="../../_static/epythet.css?v=089a7bd0" />
   <link rel="search" title="Search" href="../../search.html" />
@@ -113,6 +114,7 @@
   <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../api.html">API reference</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../_autosummary/hfdol.html">hfdol</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/hfdol.viewer.html">hfdol.viewer</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../_autosummary/hfdol.base.html">hfdol.base</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../_autosummary/hfdol.deploy.html">hfdol.deploy</a></li>
 </ul>
@@ -200,7 +202,7 @@
 </span><span id="line-36">
 </span><span id="line-37">
 <div class="viewcode-block" id="RepoType">
-<a class="viewcode-back" href="../../_autosummary/hfdol.base.html#hfdol.base.RepoType">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/hfdol.base.html#hfdol.RepoType">[docs]</a>
 </span><span id="line-38"><span class="k">class</span><span class="w"> </span><span class="nc">RepoType</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">Enum</span><span class="p">):</span>
 </span><span id="line-39"><span class="w">    </span><span class="sd">"""Valid HuggingFace repository types."""</span>
 </span><span id="line-40">
@@ -216,7 +218,7 @@
 </span><span id="line-49">
 </span><span id="line-50">
 <div class="viewcode-block" id="sign_kwargs_with">
-<a class="viewcode-back" href="../../_autosummary/hfdol.base.html#hfdol.base.sign_kwargs_with">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/hfdol.base.html#hfdol.sign_kwargs_with">[docs]</a>
 </span><span id="line-51"><span class="k">def</span><span class="w"> </span><span class="nf">sign_kwargs_with</span><span class="p">(</span><span class="n">source_func</span><span class="p">,</span> <span class="n">first_arg_index</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
 </span><span id="line-52"><span class="w">    </span><span class="sd">"""</span>
 </span><span id="line-53"><span class="sd">    Minimal decorator to replace **kwargs with parameters from source_func.</span>
@@ -343,7 +345,7 @@
 </span><span id="line-173">
 </span><span id="line-174">
 <div class="viewcode-block" id="get_size">
-<a class="viewcode-back" href="../../_autosummary/hfdol.base.html#hfdol.base.get_size">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/hfdol.base.html#hfdol.get_size">[docs]</a>
 </span><span id="line-175"><span class="k">def</span><span class="w"> </span><span class="nf">get_size</span><span class="p">(</span>
 </span><span id="line-176">    <span class="n">repo_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">unit_bytes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DFLT_SIZE_UNIT_BYTES</span><span class="p">,</span> <span class="n">repo_type</span><span class="p">:</span> <span class="n">RepoType</span>
 </span><span id="line-177"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
@@ -399,7 +401,7 @@
 </span><span id="line-226">
 </span><span id="line-227">
 <div class="viewcode-block" id="list_local_repos">
-<a class="viewcode-back" href="../../_autosummary/hfdol.base.html#hfdol.base.list_local_repos">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/hfdol.base.html#hfdol.list_local_repos">[docs]</a>
 </span><span id="line-228"><span class="k">def</span><span class="w"> </span><span class="nf">list_local_repos</span><span class="p">(</span><span class="n">repo_type</span><span class="p">):</span>
 </span><span id="line-229"><span class="w">    </span><span class="sd">"""</span>
 </span><span id="line-230"><span class="sd">    Dynamically list locally cached repositories of a given type using scan_cache_dir.</span>
@@ -442,7 +444,7 @@
 </span><span id="line-266">
 </span><span id="line-267">
 <div class="viewcode-block" id="HfMapping">
-<a class="viewcode-back" href="../../_autosummary/hfdol.base.html#hfdol.base.HfMapping">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/hfdol.base.html#hfdol.HfMapping">[docs]</a>
 </span><span id="line-268"><span class="k">class</span><span class="w"> </span><span class="nc">HfMapping</span><span class="p">(</span><span class="n">Mapping</span><span class="p">):</span>
 </span><span id="line-269"><span class="w">    </span><span class="sd">"""</span>
 </span><span id="line-270"><span class="sd">    Abstract base class for HuggingFace Mappings.</span>
@@ -505,147 +507,149 @@
 </span><span id="line-327">        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_keys</span><span class="p">())</span>
 </span><span id="line-328">
 <div class="viewcode-block" id="HfMapping.get_size">
-<a class="viewcode-back" href="../../_autosummary/hfdol.base.html#hfdol.base.HfMapping.get_size">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/hfdol.base.html#hfdol.HfMapping.get_size">[docs]</a>
 </span><span id="line-329">    <span class="k">def</span><span class="w"> </span><span class="nf">get_size</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">unit_bytes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DFLT_SIZE_UNIT_BYTES</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 </span><span id="line-330"><span class="w">        </span><span class="sd">"""Get size (by default, in GiB) of an item from it's key (repo ID)"""</span>
-</span><span id="line-331">        <span class="k">return</span> <span class="n">get_size</span><span class="p">(</span><span class="n">_leaf_key</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">),</span> <span class="n">unit_bytes</span><span class="o">=</span><span class="n">unit_bytes</span><span class="p">,</span> <span class="n">repo_type</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">repo_type</span><span class="p">)</span></div>
+</span><span id="line-331">        <span class="k">return</span> <span class="n">get_size</span><span class="p">(</span>
+</span><span id="line-332">            <span class="n">_leaf_key</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">),</span> <span class="n">unit_bytes</span><span class="o">=</span><span class="n">unit_bytes</span><span class="p">,</span> <span class="n">repo_type</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">repo_type</span>
+</span><span id="line-333">        <span class="p">)</span></div>
 </div>
 
-</span><span id="line-332">
-</span><span id="line-333">    <span class="c1"># Note: search method is dynamically created in __init__ with the correct signature</span>
 </span><span id="line-334">
-</span><span id="line-335">
+</span><span id="line-335">    <span class="c1"># Note: search method is dynamically created in __init__ with the correct signature</span>
+</span><span id="line-336">
+</span><span id="line-337">
 <div class="viewcode-block" id="HfDatasets">
-<a class="viewcode-back" href="../../_autosummary/hfdol.base.html#hfdol.base.HfDatasets">[docs]</a>
-</span><span id="line-336"><span class="k">class</span><span class="w"> </span><span class="nc">HfDatasets</span><span class="p">(</span><span class="n">HfMapping</span><span class="p">):</span>
-</span><span id="line-337"><span class="w">    </span><span class="sd">"""</span>
-</span><span id="line-338"><span class="sd">    A Mapping interface to HuggingFace datasets.</span>
-</span><span id="line-339">
-</span><span id="line-340"><span class="sd">    Provides dictionary-like access to locally cached datasets and seamless</span>
-</span><span id="line-341"><span class="sd">    downloading of remote datasets. Keys are dataset repository IDs (e.g., 'stingning/ultrachat').</span>
-</span><span id="line-342"><span class="sd">    Values are loaded dataset objects from the datasets library.</span>
-</span><span id="line-343">
-</span><span id="line-344"><span class="sd">    Examples:</span>
+<a class="viewcode-back" href="../../_autosummary/hfdol.base.html#hfdol.HfDatasets">[docs]</a>
+</span><span id="line-338"><span class="k">class</span><span class="w"> </span><span class="nc">HfDatasets</span><span class="p">(</span><span class="n">HfMapping</span><span class="p">):</span>
+</span><span id="line-339"><span class="w">    </span><span class="sd">"""</span>
+</span><span id="line-340"><span class="sd">    A Mapping interface to HuggingFace datasets.</span>
+</span><span id="line-341">
+</span><span id="line-342"><span class="sd">    Provides dictionary-like access to locally cached datasets and seamless</span>
+</span><span id="line-343"><span class="sd">    downloading of remote datasets. Keys are dataset repository IDs (e.g., 'stingning/ultrachat').</span>
+</span><span id="line-344"><span class="sd">    Values are loaded dataset objects from the datasets library.</span>
 </span><span id="line-345">
-</span><span id="line-346"><span class="sd">    &gt;&gt;&gt; d = HfDatasets()</span>
+</span><span id="line-346"><span class="sd">    Examples:</span>
 </span><span id="line-347">
-</span><span id="line-348"><span class="sd">    List locally cached datasets:</span>
+</span><span id="line-348"><span class="sd">    &gt;&gt;&gt; d = HfDatasets()</span>
 </span><span id="line-349">
-</span><span id="line-350"><span class="sd">    &gt;&gt;&gt; list_of_dataset_repo_ids = list(d)</span>
+</span><span id="line-350"><span class="sd">    List locally cached datasets:</span>
 </span><span id="line-351">
-</span><span id="line-352"><span class="sd">    Search remote datasets</span>
+</span><span id="line-352"><span class="sd">    &gt;&gt;&gt; list_of_dataset_repo_ids = list(d)</span>
 </span><span id="line-353">
-</span><span id="line-354"><span class="sd">    &gt;&gt;&gt; results = d.search('music', gated=False)  # doctest: +SKIP</span>
+</span><span id="line-354"><span class="sd">    Search remote datasets</span>
 </span><span id="line-355">
-</span><span id="line-356"><span class="sd">    Load or download a dataset</span>
+</span><span id="line-356"><span class="sd">    &gt;&gt;&gt; results = d.search('music', gated=False)  # doctest: +SKIP</span>
 </span><span id="line-357">
-</span><span id="line-358"><span class="sd">    &gt;&gt;&gt; data = d['some/dataset']  # doctest: +SKIP</span>
+</span><span id="line-358"><span class="sd">    Load or download a dataset</span>
 </span><span id="line-359">
-</span><span id="line-360"><span class="sd">    """</span>
+</span><span id="line-360"><span class="sd">    &gt;&gt;&gt; data = d['some/dataset']  # doctest: +SKIP</span>
 </span><span id="line-361">
-</span><span id="line-362">    <span class="n">repo_type</span> <span class="o">=</span> <span class="n">RepoType</span><span class="o">.</span><span class="n">DATASET</span></div>
-
+</span><span id="line-362"><span class="sd">    """</span>
 </span><span id="line-363">
-</span><span id="line-364">
+</span><span id="line-364">    <span class="n">repo_type</span> <span class="o">=</span> <span class="n">RepoType</span><span class="o">.</span><span class="n">DATASET</span></div>
+
+</span><span id="line-365">
+</span><span id="line-366">
 <div class="viewcode-block" id="HfModels">
-<a class="viewcode-back" href="../../_autosummary/hfdol.base.html#hfdol.base.HfModels">[docs]</a>
-</span><span id="line-365"><span class="k">class</span><span class="w"> </span><span class="nc">HfModels</span><span class="p">(</span><span class="n">HfMapping</span><span class="p">):</span>
-</span><span id="line-366"><span class="w">    </span><span class="sd">"""</span>
-</span><span id="line-367"><span class="sd">    A Mapping interface to HuggingFace models.</span>
-</span><span id="line-368">
-</span><span id="line-369"><span class="sd">    Provides dictionary-like access to locally cached models and seamless</span>
-</span><span id="line-370"><span class="sd">    downloading of remote models. Keys are model repository IDs (e.g., 'sentence-transformers/all-MiniLM-L6-v2').</span>
-</span><span id="line-371"><span class="sd">    Values are file paths to the downloaded model directories.</span>
-</span><span id="line-372">
-</span><span id="line-373"><span class="sd">    Examples:</span>
+<a class="viewcode-back" href="../../_autosummary/hfdol.base.html#hfdol.HfModels">[docs]</a>
+</span><span id="line-367"><span class="k">class</span><span class="w"> </span><span class="nc">HfModels</span><span class="p">(</span><span class="n">HfMapping</span><span class="p">):</span>
+</span><span id="line-368"><span class="w">    </span><span class="sd">"""</span>
+</span><span id="line-369"><span class="sd">    A Mapping interface to HuggingFace models.</span>
+</span><span id="line-370">
+</span><span id="line-371"><span class="sd">    Provides dictionary-like access to locally cached models and seamless</span>
+</span><span id="line-372"><span class="sd">    downloading of remote models. Keys are model repository IDs (e.g., 'sentence-transformers/all-MiniLM-L6-v2').</span>
+</span><span id="line-373"><span class="sd">    Values are file paths to the downloaded model directories.</span>
 </span><span id="line-374">
-</span><span id="line-375"><span class="sd">    &gt;&gt;&gt; m = HfModels()</span>
+</span><span id="line-375"><span class="sd">    Examples:</span>
 </span><span id="line-376">
-</span><span id="line-377"><span class="sd">    List locally cached models</span>
+</span><span id="line-377"><span class="sd">    &gt;&gt;&gt; m = HfModels()</span>
 </span><span id="line-378">
-</span><span id="line-379"><span class="sd">    &gt;&gt;&gt; list_of_model_repo_ids = list(m)</span>
+</span><span id="line-379"><span class="sd">    List locally cached models</span>
 </span><span id="line-380">
-</span><span id="line-381"><span class="sd">    Search remote models</span>
+</span><span id="line-381"><span class="sd">    &gt;&gt;&gt; list_of_model_repo_ids = list(m)</span>
 </span><span id="line-382">
-</span><span id="line-383"><span class="sd">    &gt;&gt;&gt; results = m.search('embeddings', gated=False)  # doctest: +SKIP</span>
+</span><span id="line-383"><span class="sd">    Search remote models</span>
 </span><span id="line-384">
-</span><span id="line-385"><span class="sd">    Download or get path to a model</span>
+</span><span id="line-385"><span class="sd">    &gt;&gt;&gt; results = m.search('embeddings', gated=False)  # doctest: +SKIP</span>
 </span><span id="line-386">
-</span><span id="line-387"><span class="sd">    &gt;&gt;&gt; model_path = m['some/model']  # doctest: +SKIP</span>
+</span><span id="line-387"><span class="sd">    Download or get path to a model</span>
 </span><span id="line-388">
-</span><span id="line-389"><span class="sd">    """</span>
+</span><span id="line-389"><span class="sd">    &gt;&gt;&gt; model_path = m['some/model']  # doctest: +SKIP</span>
 </span><span id="line-390">
-</span><span id="line-391">    <span class="n">repo_type</span> <span class="o">=</span> <span class="n">RepoType</span><span class="o">.</span><span class="n">MODEL</span></div>
-
+</span><span id="line-391"><span class="sd">    """</span>
 </span><span id="line-392">
-</span><span id="line-393">
+</span><span id="line-393">    <span class="n">repo_type</span> <span class="o">=</span> <span class="n">RepoType</span><span class="o">.</span><span class="n">MODEL</span></div>
+
+</span><span id="line-394">
+</span><span id="line-395">
 <div class="viewcode-block" id="HfSpaces">
-<a class="viewcode-back" href="../../_autosummary/hfdol.base.html#hfdol.base.HfSpaces">[docs]</a>
-</span><span id="line-394"><span class="k">class</span><span class="w"> </span><span class="nc">HfSpaces</span><span class="p">(</span><span class="n">HfMapping</span><span class="p">):</span>
-</span><span id="line-395"><span class="w">    </span><span class="sd">"""</span>
-</span><span id="line-396"><span class="sd">    A Mapping interface to HuggingFace Spaces.</span>
-</span><span id="line-397">
-</span><span id="line-398"><span class="sd">    Provides dictionary-like access to locally cached spaces and seamless</span>
-</span><span id="line-399"><span class="sd">    retrieval of remote space information. Keys are space repository IDs (e.g., 'gradio/chatbot').</span>
-</span><span id="line-400"><span class="sd">    Values are SpaceInfo objects containing space metadata and configuration.</span>
-</span><span id="line-401">
-</span><span id="line-402"><span class="sd">    Examples:</span>
+<a class="viewcode-back" href="../../_autosummary/hfdol.base.html#hfdol.HfSpaces">[docs]</a>
+</span><span id="line-396"><span class="k">class</span><span class="w"> </span><span class="nc">HfSpaces</span><span class="p">(</span><span class="n">HfMapping</span><span class="p">):</span>
+</span><span id="line-397"><span class="w">    </span><span class="sd">"""</span>
+</span><span id="line-398"><span class="sd">    A Mapping interface to HuggingFace Spaces.</span>
+</span><span id="line-399">
+</span><span id="line-400"><span class="sd">    Provides dictionary-like access to locally cached spaces and seamless</span>
+</span><span id="line-401"><span class="sd">    retrieval of remote space information. Keys are space repository IDs (e.g., 'gradio/chatbot').</span>
+</span><span id="line-402"><span class="sd">    Values are SpaceInfo objects containing space metadata and configuration.</span>
 </span><span id="line-403">
-</span><span id="line-404"><span class="sd">    &gt;&gt;&gt; s = HfSpaces()</span>
+</span><span id="line-404"><span class="sd">    Examples:</span>
 </span><span id="line-405">
-</span><span id="line-406"><span class="sd">    List locally cached spaces</span>
+</span><span id="line-406"><span class="sd">    &gt;&gt;&gt; s = HfSpaces()</span>
 </span><span id="line-407">
-</span><span id="line-408"><span class="sd">    &gt;&gt;&gt; list_of_space_repo_ids = list(s)</span>
+</span><span id="line-408"><span class="sd">    List locally cached spaces</span>
 </span><span id="line-409">
-</span><span id="line-410"><span class="sd">    Search remote spaces</span>
+</span><span id="line-410"><span class="sd">    &gt;&gt;&gt; list_of_space_repo_ids = list(s)</span>
 </span><span id="line-411">
-</span><span id="line-412"><span class="sd">    &gt;&gt;&gt; results = s.search('gradio', gated=False)  # doctest: +SKIP</span>
+</span><span id="line-412"><span class="sd">    Search remote spaces</span>
 </span><span id="line-413">
-</span><span id="line-414"><span class="sd">    Get information about a space</span>
+</span><span id="line-414"><span class="sd">    &gt;&gt;&gt; results = s.search('gradio', gated=False)  # doctest: +SKIP</span>
 </span><span id="line-415">
-</span><span id="line-416"><span class="sd">    &gt;&gt;&gt; space_info = s['gradio/chatbot']  # doctest: +SKIP</span>
+</span><span id="line-416"><span class="sd">    Get information about a space</span>
 </span><span id="line-417">
-</span><span id="line-418"><span class="sd">    """</span>
+</span><span id="line-418"><span class="sd">    &gt;&gt;&gt; space_info = s['gradio/chatbot']  # doctest: +SKIP</span>
 </span><span id="line-419">
-</span><span id="line-420">    <span class="n">repo_type</span> <span class="o">=</span> <span class="n">RepoType</span><span class="o">.</span><span class="n">SPACE</span></div>
-
+</span><span id="line-420"><span class="sd">    """</span>
 </span><span id="line-421">
-</span><span id="line-422">
-<div class="viewcode-block" id="HfPapers">
-<a class="viewcode-back" href="../../_autosummary/hfdol.base.html#hfdol.base.HfPapers">[docs]</a>
-</span><span id="line-423"><span class="k">class</span><span class="w"> </span><span class="nc">HfPapers</span><span class="p">(</span><span class="n">HfMapping</span><span class="p">):</span>
-</span><span id="line-424"><span class="w">    </span><span class="sd">"""</span>
-</span><span id="line-425"><span class="sd">    A Mapping interface to HuggingFace Papers.</span>
-</span><span id="line-426">
-</span><span id="line-427"><span class="sd">    Provides dictionary-like access to paper information. Keys are paper IDs.</span>
-</span><span id="line-428"><span class="sd">    Values are PaperInfo objects containing paper metadata, abstracts, and links.</span>
-</span><span id="line-429">
-</span><span id="line-430"><span class="sd">    Note: Papers are metadata objects only - they don't have downloadable files or sizes.</span>
-</span><span id="line-431">
-</span><span id="line-432"><span class="sd">    Examples:</span>
-</span><span id="line-433">
-</span><span id="line-434"><span class="sd">    &gt;&gt;&gt; p = HfPapers()</span>
-</span><span id="line-435">
-</span><span id="line-436"><span class="sd">    Search papers</span>
-</span><span id="line-437">
-</span><span id="line-438"><span class="sd">    &gt;&gt;&gt; results = p.search('transformer')  # doctest: +SKIP</span>
-</span><span id="line-439">
-</span><span id="line-440"><span class="sd">    Get information about a paper</span>
-</span><span id="line-441">
-</span><span id="line-442"><span class="sd">    &gt;&gt;&gt; paper_info = p['2017.12345']  # doctest: +SKIP</span>
-</span><span id="line-443">
-</span><span id="line-444"><span class="sd">    """</span>
-</span><span id="line-445">
-</span><span id="line-446">    <span class="n">repo_type</span> <span class="o">=</span> <span class="n">RepoType</span><span class="o">.</span><span class="n">PAPER</span></div>
+</span><span id="line-422">    <span class="n">repo_type</span> <span class="o">=</span> <span class="n">RepoType</span><span class="o">.</span><span class="n">SPACE</span></div>
 
+</span><span id="line-423">
+</span><span id="line-424">
+<div class="viewcode-block" id="HfPapers">
+<a class="viewcode-back" href="../../_autosummary/hfdol.base.html#hfdol.HfPapers">[docs]</a>
+</span><span id="line-425"><span class="k">class</span><span class="w"> </span><span class="nc">HfPapers</span><span class="p">(</span><span class="n">HfMapping</span><span class="p">):</span>
+</span><span id="line-426"><span class="w">    </span><span class="sd">"""</span>
+</span><span id="line-427"><span class="sd">    A Mapping interface to HuggingFace Papers.</span>
+</span><span id="line-428">
+</span><span id="line-429"><span class="sd">    Provides dictionary-like access to paper information. Keys are paper IDs.</span>
+</span><span id="line-430"><span class="sd">    Values are PaperInfo objects containing paper metadata, abstracts, and links.</span>
+</span><span id="line-431">
+</span><span id="line-432"><span class="sd">    Note: Papers are metadata objects only - they don't have downloadable files or sizes.</span>
+</span><span id="line-433">
+</span><span id="line-434"><span class="sd">    Examples:</span>
+</span><span id="line-435">
+</span><span id="line-436"><span class="sd">    &gt;&gt;&gt; p = HfPapers()</span>
+</span><span id="line-437">
+</span><span id="line-438"><span class="sd">    Search papers</span>
+</span><span id="line-439">
+</span><span id="line-440"><span class="sd">    &gt;&gt;&gt; results = p.search('transformer')  # doctest: +SKIP</span>
+</span><span id="line-441">
+</span><span id="line-442"><span class="sd">    Get information about a paper</span>
+</span><span id="line-443">
+</span><span id="line-444"><span class="sd">    &gt;&gt;&gt; paper_info = p['2017.12345']  # doctest: +SKIP</span>
+</span><span id="line-445">
+</span><span id="line-446"><span class="sd">    """</span>
 </span><span id="line-447">
-</span><span id="line-448">
-</span><span id="line-449"><span class="c1"># ------------------------------------------------------------------------------------</span>
-</span><span id="line-450"><span class="c1"># Convenience instances (lowercase by convention)</span>
-</span><span id="line-451"><span class="n">datasets</span> <span class="o">=</span> <span class="n">HfDatasets</span><span class="p">()</span>
-</span><span id="line-452"><span class="n">models</span> <span class="o">=</span> <span class="n">HfModels</span><span class="p">()</span>
-</span><span id="line-453"><span class="n">spaces</span> <span class="o">=</span> <span class="n">HfSpaces</span><span class="p">()</span>
-</span><span id="line-454"><span class="n">papers</span> <span class="o">=</span> <span class="n">HfPapers</span><span class="p">()</span>
+</span><span id="line-448">    <span class="n">repo_type</span> <span class="o">=</span> <span class="n">RepoType</span><span class="o">.</span><span class="n">PAPER</span></div>
+
+</span><span id="line-449">
+</span><span id="line-450">
+</span><span id="line-451"><span class="c1"># ------------------------------------------------------------------------------------</span>
+</span><span id="line-452"><span class="c1"># Convenience instances (lowercase by convention)</span>
+</span><span id="line-453"><span class="n">datasets</span> <span class="o">=</span> <span class="n">HfDatasets</span><span class="p">()</span>
+</span><span id="line-454"><span class="n">models</span> <span class="o">=</span> <span class="n">HfModels</span><span class="p">()</span>
+</span><span id="line-455"><span class="n">spaces</span> <span class="o">=</span> <span class="n">HfSpaces</span><span class="p">()</span>
+</span><span id="line-456"><span class="n">papers</span> <span class="o">=</span> <span class="n">HfPapers</span><span class="p">()</span>
 </span></code></pre></div>
     </div></div>
           </main>
@@ -659,12 +663,12 @@
 </footer>
     </div>
     
-    <script src="../../_static/documentation_options.js?v=17aaaefc"></script>
+    <script src="../../_static/documentation_options.js?v=b3d22ae5"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../../_static/copybutton.js?v=fd10adb8"></script>
-    <script defer="defer" src="../../_static/theme.js?v=5db23cf8"></script>
+    <script defer="defer" src="../../_static/theme.js?v=49cc6205"></script>
     <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.12.1/dist/mermaid.esm.min.mjs";
 
 

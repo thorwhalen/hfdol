@@ -1,4 +1,4 @@
-> built 2026-09-22 14:36 UTC from d634c6b (main) · hfdol 0.1.20. Details: build_info.json
+> built 2026-12-03 10:30 UTC from c5ca015 (main) · hfdol 0.1.21. Details: build_info.json
 
 # index.html.md
 
@@ -83,6 +83,21 @@ data = hfdol.datasets[result]  # You can pass the DatasetInfo object directly
 
 Note that the `gated=False` was to make sure you get models that you have access to.
 For more search options, see the [HuggingFace Hub documentation](https://huggingface.co/docs/huggingface_hub/package_reference/hf_api#huggingface_hub.HfApi.list_datasets).
+
+#### Look inside a remote dataset before downloading it
+
+`hfdol.viewer` talks to the Hub’s dataset viewer, which has already computed the schema, first rows, statistics and Parquet files of most public datasets. It is standard library only, so it imports in milliseconds.
+
+```python
+from hfdol import viewer
+
+viewer.search_datasets("llm pricing", limit=5)           # Hub search hits (dicts)
+viewer.splits("labofsahil/LLM-Pricing-Data")             # the (config, split) pairs
+page = viewer.first_rows("labofsahil/LLM-Pricing-Data")  # features + first rows
+viewer.statistics("labofsahil/LLM-Pricing-Data")         # per-column statistics
+viewer.parquet_files("labofsahil/LLM-Pricing-Data")      # Parquet URLs, range-readable
+viewer.croissant("labofsahil/LLM-Pricing-Data")          # Croissant JSON-LD record
+```
 
 #### A useful recipe: Get a table of result infos
 
@@ -694,7 +709,7 @@ your write token elsewhere, pass `token=...` to any function explicitly.
 | [`BuildResult`](_autosummary/hfdol.deploy.html.md#hfdol.deploy.BuildResult)(final_stage, elapsed_seconds[, ...])   | Outcome of waiting for a Space build.   |
 |-----------------------------------------------------------------------------------------------------|-----------------------------------------|
 
-### *class* hfdol.deploy.BuildResult(final_stage, elapsed_seconds, timed_out=False, stages_seen=<factory>)
+### *class* hfdol.deploy.BuildResult(final_stage, elapsed_seconds, timed_out=False, stages_seen=list())
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -893,13 +908,396 @@ Terminal states: `RUNNING`, `RUNNING_BUILDING` (success); `BUILD_ERROR`,
 
 # hfdol
 
-Huggingface interface
+Huggingface interface.
+
+Names are imported on first use, so `import hfdol.viewer` (standard library only)
+does not pay for `datasets` and `huggingface_hub`.
+
+### Functions
+
+| [`get_size`](_autosummary/hfdol.html.md#hfdol.get_size)(repo_id, \*[, unit_bytes])                | Calculates the total size of a Hugging Face repository (model, dataset, or space) in GiB.   |
+|-----------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------|
+| [`deploy_webapp`](_autosummary/hfdol.html.md#hfdol.deploy_webapp)(repo_id, source_dir, \*[, sdk, ...]) | End-to-end: create-if-missing → upload → factory reboot → wait for build.                   |
+| [`create_or_update_space`](_autosummary/hfdol.html.md#hfdol.create_or_update_space)(repo_id, \*[, sdk, ...])    | Create an HF Space if it doesn't exist; otherwise return its info.                          |
+| [`upload_app_dir`](_autosummary/hfdol.html.md#hfdol.upload_app_dir)(repo_id, folder_path, \*[, ...])    | Upload a local folder to an HF Space, replacing the live files.                             |
+| [`factory_reboot`](_autosummary/hfdol.html.md#hfdol.factory_reboot)(repo_id, \*[, token])               | Trigger a from-scratch rebuild of the Space (busts Docker layer cache).                     |
+| [`wait_for_build`](_autosummary/hfdol.html.md#hfdol.wait_for_build)(repo_id, \*[, token, timeout, ...]) | Poll Space status until it lands in a terminal state or times out.                          |
+| [`ensure_write_token`](_autosummary/hfdol.html.md#hfdol.ensure_write_token)(\*[, env_var, keys_file])       | Return a write-scoped HF token; source `~/.keys` if needed.                                 |
+| [`render_pypi_webapp_dockerfile`](_autosummary/hfdol.html.md#hfdol.render_pypi_webapp_dockerfile)(package, \*[, ...])  | Render a Dockerfile for the canonical "PyPI package + FastAPI + React" pattern.             |
+| [`render_space_readme`](_autosummary/hfdol.html.md#hfdol.render_space_readme)(title, \*[, color_from, ...])  | Render an HF Space README with the YAML frontmatter HF requires.                            |
+| [`stage_webapp`](_autosummary/hfdol.html.md#hfdol.stage_webapp)(\*, staging_dir, api_src, ...[, ...]) | Lay out the contents of a Space repo in a local staging directory.                          |
+
+### Classes
+
+| [`HfMapping`](_autosummary/hfdol.html.md#hfdol.HfMapping)([repo_type])   | Abstract base class for HuggingFace Mappings.   |
+|---------------------------------------------------------------------------|-------------------------------------------------|
+
+### *class* hfdol.HfMapping(repo_type=None)
+
+Bases: [`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)
+
+Abstract base class for HuggingFace Mappings.
+
+This class provides common functionality for datasets, models, spaces, and papers,
+parameterized by repo_type which determines loader_func and search_func.
+
+Can be used in two ways:
+
+1. Via subclasses (HfDatasets, HfModels, etc.) for common types - best UX
+2. Via direct parameterization for less common types or dynamic use
+
+#### get_size(key, , unit_bytes=1073741824)
+
+Get size (by default, in GiB) of an item from it’s key (repo ID)
+
+* **Return type:**
+  [`float`](https://docs.python.org/3/builtins/functions.html#float)
+
+### hfdol.create_or_update_space(repo_id, , sdk='docker', private=False, token=None, exist_ok=True)
+
+Create an HF Space if it doesn’t exist; otherwise return its info.
+
+Idempotent. Safe to call before every deploy.
+
+* **Parameters:**
+  * **repo_id** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – `owner/space-name`.
+  * **sdk** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Space SDK — `docker` (recommended for custom apps),
+    `gradio`, `streamlit`, `static`.
+  * **private** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – If True, create as private (only matters on first creation).
+  * **token** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Write token; defaults to [`ensure_write_token()`](_autosummary/hfdol.html.md#hfdol.ensure_write_token).
+  * **exist_ok** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – If True (default), an already-existing repo is fine.
+* **Returns:**
+  `SpaceInfo` for the (now-existing) Space.
+
+### hfdol.deploy_webapp(repo_id, source_dir, , sdk='docker', private=False, token=None, message='Deploy webapp', ignore_patterns=('node_modules/\*\*', '_\_pycache_\_/\*\*', '\*.pyc', '.DS_Store', '.git/\*\*'), delete_patterns=None, rebuild=True, wait=True, timeout=900)
+
+End-to-end: create-if-missing → upload → factory reboot → wait for build.
+
+The most common deploy entry point. `source_dir` should contain
+everything that goes on the Space repo: `Dockerfile`, `README.md`
+(with HF YAML frontmatter), and your app source (e.g., `webapp/api/`,
+`webapp/ui/dist/`).
+
+* **Parameters:**
+  * **repo_id** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – `owner/space-name`.
+  * **source_dir** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)) – Local staging directory.
+  * **sdk** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Space SDK (only matters on first creation).
+  * **private** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Create as private (only matters on first creation).
+  * **token** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Write token; defaults to [`ensure_write_token()`](_autosummary/hfdol.html.md#hfdol.ensure_write_token).
+  * **message** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Commit message.
+  * **ignore_patterns** ([`Iterable`](https://docs.python.org/3/library/typing.html#typing.Iterable)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Glob patterns to skip during upload.
+  * **delete_patterns** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Iterable`](https://docs.python.org/3/library/typing.html#typing.Iterable)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]) – Glob patterns to delete from the Space before
+    uploading (e.g., to clear stale build artifacts).
+  * **rebuild** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – If True (default), trigger a factory reboot after upload.
+    Set False to skip — useful when only README/metadata changed.
+  * **wait** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – If True (default), poll until the build settles.
+  * **timeout** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Max seconds to wait for the build.
+* **Return type:**
+  [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`BuildResult`](_autosummary/hfdol.deploy.html.md#hfdol.deploy.BuildResult)]
+* **Returns:**
+  `BuildResult` if `wait=True`, else `None`.
+
+### hfdol.ensure_write_token(, env_var='HF_WRITE_TOKEN', keys_file=PosixPath('/home/runner/.keys'))
+
+Return a write-scoped HF token; source `~/.keys` if needed.
+
+HF Spaces operations (create, upload, restart) need a write token. The
+default `HF_TOKEN` is often read-only. Convention: keep the write token
+in `~/.keys` as `export HF_WRITE_TOKEN=hf_...`.
+
+* **Parameters:**
+  * **env_var** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Environment variable name to read first.
+  * **keys_file** ([`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)) – Shell file to source as fallback (must export `env_var`).
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+* **Returns:**
+  The token string.
+* **Raises:**
+  [**SystemExit**](https://docs.python.org/3/builtins/exceptions.html#SystemExit) – If no token can be resolved.
+
+### hfdol.factory_reboot(repo_id, , token=None)
+
+Trigger a from-scratch rebuild of the Space (busts Docker layer cache).
+
+A normal restart reuses cached Docker layers. A factory reboot blows the
+cache away — required when `pip install` should re-fetch a new package
+version, or when system deps in the Dockerfile changed.
+
+* **Parameters:**
+  * **repo_id** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – `owner/space-name`.
+  * **token** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Write token; defaults to [`ensure_write_token()`](_autosummary/hfdol.html.md#hfdol.ensure_write_token).
+* **Return type:**
+  [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
+### hfdol.get_size(repo_id, , unit_bytes=1073741824, repo_type)
+
+Calculates the total size of a Hugging Face repository (model, dataset, or space) in GiB.
+
+* **Parameters:**
+  * **repo_id** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – The ID of the repository (e.g., “bert-base-uncased”, “MMMU/MMMU”, or “spaces/gradio/chatbot”).
+  * **unit_bytes** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Number of bytes in the desired unit. Default is 1024\*\*3 for GiB. For bytes, enter 1.
+  * **repo_type** ([`RepoType`](_autosummary/hfdol.base.html.md#hfdol.base.RepoType)) – Type of repository (“model”, “dataset”, “space”). Required parameter.
+    Papers don’t have file sizes, so they’re not supported.
+* **Returns:**
+  The total repository size in the specified unit.
+* **Return type:**
+  [`float`](https://docs.python.org/3/builtins/functions.html#float)
+* **Raises:**
+  [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – If repo_type is “paper” (papers don’t have file sizes) or if repo_type is invalid.
+
+### hfdol.render_pypi_webapp_dockerfile(package, , extras='web', version_spec='', python_version='3.12', api_module='webapp.api.main:app', port=7860, api_dir='webapp/api', ui_dist_dir='webapp/ui/dist', extra_run_lines=())
+
+Render a Dockerfile for the canonical “PyPI package + FastAPI + React” pattern.
+
+Assumes:
+
+- Your Python package is on PyPI (with optional `[extras]`).
+- Your FastAPI app is in `api_dir/` (will be COPYed into the image).
+- Your React UI is pre-built in `ui_dist_dir/` (will be COPYed in).
+
+Why pre-build the UI locally instead of in the Dockerfile? Because
+`package-lock.json` may have `file:` deps to a local monorepo that
+doesn’t exist on the build machine. Pre-building sidesteps the issue.
+
+* **Parameters:**
+  * **package** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – PyPI package name.
+  * **extras** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Extras spec (without brackets), e.g. `"web"` →
+    `package[web]`. Pass empty string to omit.
+  * **version_spec** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – PEP 440 version specifier, e.g. `"~=0.1.1"`.
+    Empty string means “latest”.
+  * **python_version** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Python base image tag (`"3.12"` → `python:3.12-slim`).
+  * **api_module** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – `module.path:app_attr` for uvicorn.
+  * **port** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Port to expose (HF Spaces uses 7860 for Docker SDK).
+  * **api_dir** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Local path of the FastAPI source, relative to the Space repo root.
+  * **ui_dist_dir** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Local path of the pre-built React dist, relative to the Space repo root.
+  * **extra_run_lines** ([`Iterable`](https://docs.python.org/3/library/typing.html#typing.Iterable)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Additional `RUN` lines to insert (e.g., to
+    pre-cache datasets so cold start is sub-second).
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+* **Returns:**
+  The Dockerfile contents as a string.
+
+### hfdol.render_space_readme(title, , color_from='blue', color_to='green', sdk='docker', port=7860, pinned=False, body='')
+
+Render an HF Space README with the YAML frontmatter HF requires.
+
+The frontmatter sets the Space’s metadata (sdk, port, etc.) — required
+even for Docker SDK Spaces. Body is appended after.
+
+* **Parameters:**
+  * **title** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Display title for the Space.
+  * **color_from** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Gradient start color (HF picks from a small palette).
+  * **color_to** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Gradient end color.
+  * **sdk** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – `"docker"`, `"gradio"`, `"streamlit"`, `"static"`.
+  * **port** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – `app_port` (Docker SDK uses this; ignored otherwise).
+  * **pinned** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Whether to pin to the user’s HF profile.
+  * **body** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Markdown content to append after the frontmatter.
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+### hfdol.stage_webapp(, staging_dir, api_src, ui_dist_src, api_dir_in_space='webapp/api', ui_dist_dir_in_space='webapp/ui/dist', dockerfile_text=None, readme_text=None, extra_files=None)
+
+Lay out the contents of a Space repo in a local staging directory.
+
+Idempotent: re-running replaces the API and UI dirs but reuses what’s
+already there for things you didn’t pass (e.g., an existing Dockerfile).
+
+* **Parameters:**
+  * **staging_dir** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)) – Where to assemble the Space contents.
+  * **api_src** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)) – Local source directory for the FastAPI app.
+  * **ui_dist_src** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)) – Local source directory for the pre-built React dist.
+  * **api_dir_in_space** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Path inside the Space repo for the API.
+  * **ui_dist_dir_in_space** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Path inside the Space repo for the UI dist.
+  * **dockerfile_text** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Dockerfile contents (use [`render_pypi_webapp_dockerfile()`](_autosummary/hfdol.html.md#hfdol.render_pypi_webapp_dockerfile)).
+    If None, only writes one if the staging dir doesn’t already have it.
+  * **readme_text** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – README contents (use [`render_space_readme()`](_autosummary/hfdol.html.md#hfdol.render_space_readme)).
+    Same conditional behavior as `dockerfile_text`.
+  * **extra_files** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]) – `{relative_path: contents}` extras (e.g., `.gitignore`).
+* **Return type:**
+  [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
+* **Returns:**
+  The staging directory path.
+
+### hfdol.upload_app_dir(repo_id, folder_path, , message='Update app contents', token=None, ignore_patterns=('node_modules/\*\*', '_\_pycache_\_/\*\*', '\*.pyc', '.DS_Store', '.git/\*\*'), delete_patterns=None)
+
+Upload a local folder to an HF Space, replacing the live files.
+
+Wraps `huggingface_hub.HfApi.upload_folder()` with sensible ignore
+patterns and a printed plan. Existing files on the Space that are not in
+the local folder are NOT deleted unless you pass `delete_patterns`.
+
+* **Parameters:**
+  * **repo_id** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – `owner/space-name`.
+  * **folder_path** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)) – Local directory to upload.
+  * **message** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Commit message on the Space repo.
+  * **token** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Write token; defaults to [`ensure_write_token()`](_autosummary/hfdol.html.md#hfdol.ensure_write_token).
+  * **ignore_patterns** ([`Iterable`](https://docs.python.org/3/library/typing.html#typing.Iterable)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Glob patterns to skip.
+  * **delete_patterns** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Iterable`](https://docs.python.org/3/library/typing.html#typing.Iterable)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]) – Optional glob patterns of remote files to delete
+    before upload (e.g., `["webapp/ui/dist/**"]` to ensure stale build
+    artifacts are removed).
+* **Return type:**
+  [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
+### hfdol.wait_for_build(repo_id, , token=None, timeout=900, poll_interval=15, on_stage_change=None)
+
+Poll Space status until it lands in a terminal state or times out.
+
+Terminal states: `RUNNING`, `RUNNING_BUILDING` (success); `BUILD_ERROR`,
+`RUNTIME_ERROR` (failure). Times out after `timeout` seconds.
+
+* **Parameters:**
+  * **repo_id** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – `owner/space-name`.
+  * **token** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Write token (read access also fine); defaults to env.
+  * **timeout** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Max seconds to wait.
+  * **poll_interval** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Seconds between polls.
+  * **on_stage_change** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`int`](https://docs.python.org/3/builtins/functions.html#int)], [`None`](https://docs.python.org/3/builtins/constants.html#None)]]) – Callback `(stage, elapsed_seconds) -> None`
+    invoked each time the stage transitions. Default prints to stdout.
+* **Return type:**
+  [`BuildResult`](_autosummary/hfdol.deploy.html.md#hfdol.deploy.BuildResult)
+* **Returns:**
+  `BuildResult`.
 
 ### Modules
 
-| [`base`](_autosummary/hfdol.base.html.md#module-hfdol.base)     | Base functionality for hfdol.         |
-|-----------------------------------------------------------------------------|---------------------------------------|
-| [`deploy`](_autosummary/hfdol.deploy.html.md#module-hfdol.deploy) | Deploy webapps to HuggingFace Spaces. |
+| [`viewer`](_autosummary/hfdol.viewer.html.md#module-hfdol.viewer)   | Look inside a Hugging Face dataset without downloading it: the dataset viewer.   |
+|-------------------------------------------------------------------------------|----------------------------------------------------------------------------------|
+| [`base`](_autosummary/hfdol.base.html.md#module-hfdol.base)       | Base functionality for hfdol.                                                    |
+| [`deploy`](_autosummary/hfdol.deploy.html.md#module-hfdol.deploy)   | Deploy webapps to HuggingFace Spaces.                                            |
+
+
+# _autosummary/hfdol.viewer.html.md
+
+# hfdol.viewer
+
+Look inside a Hugging Face dataset without downloading it: the dataset viewer.
+
+The Hub’s dataset viewer (`datasets-server.huggingface.co`) answers questions about a
+dataset from metadata it has already computed: which configs and splits exist, the
+schema and first rows of a split, per-column statistics, the Parquet files behind it,
+and a Croissant record. That is enough to judge whether a dataset fits a need *before*
+paying for the download.
+
+This module is standard library only, so it imports in milliseconds and does not pull
+`datasets` or `huggingface_hub`.
+
+```pycon
+>>> url = _viewer_url('first-rows', dataset='a/b', config='default', split='train')
+>>> url
+'https://datasets-server.huggingface.co/first-rows?dataset=a%2Fb&config=default&split=train'
+```
+
+Network calls (not run as doctests):
+
+```default
+search_datasets('llm pricing', limit=5)         # Hub search: list of dicts
+splits('labofsahil/LLM-Pricing-Data')           # [{'config': 'default', 'split': 'train', ...}]
+first_rows('labofsahil/LLM-Pricing-Data')       # {'features': [...], 'rows': [...]}
+statistics('labofsahil/LLM-Pricing-Data')       # per-column statistics
+croissant('labofsahil/LLM-Pricing-Data')        # Croissant 1.x JSON-LD record
+```
+
+A gated or private dataset needs a token: pass `token=`, or set `HF_TOKEN`.
+
+### Functions
+
+| [`croissant`](_autosummary/hfdol.viewer.html.md#hfdol.viewer.croissant)(dataset, \*[, token])                  | The dataset's Croissant record (JSON-LD), as the Hub generates it.                 |
+|---------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------|
+| [`first_rows`](_autosummary/hfdol.viewer.html.md#hfdol.viewer.first_rows)(dataset, \*[, config, split, token])  | Schema (`features`) and the first rows (up to 100) of one split.                   |
+| [`info`](_autosummary/hfdol.viewer.html.md#hfdol.viewer.info)(dataset, \*[, config, token])               | Dataset info as computed by the viewer (features, sizes, description, licence...). |
+| [`is_valid`](_autosummary/hfdol.viewer.html.md#hfdol.viewer.is_valid)(dataset, \*[, token])                   | Which viewer features work for this dataset (`viewer`, `preview`, `search`...).    |
+| [`parquet_files`](_autosummary/hfdol.viewer.html.md#hfdol.viewer.parquet_files)(dataset, \*[, token])              | The Parquet files the Hub converted the dataset to (URL, size, config, split).     |
+| [`rows`](_autosummary/hfdol.viewer.html.md#hfdol.viewer.rows)(dataset, \*[, config, split, offset, ...])  | A page of rows from anywhere in a split (`length` at most 100).                    |
+| [`search_datasets`](_autosummary/hfdol.viewer.html.md#hfdol.viewer.search_datasets)(query, \*[, limit, sort, token]) | Search the Hub's datasets by text; each hit is the Hub's own JSON record.          |
+| [`size`](_autosummary/hfdol.viewer.html.md#hfdol.viewer.size)(dataset, \*[, token])                       | Row counts and byte sizes, per dataset, config and split.                          |
+| [`splits`](_autosummary/hfdol.viewer.html.md#hfdol.viewer.splits)(dataset, \*[, token])                     | The (config, split) pairs of a dataset.                                            |
+| [`statistics`](_autosummary/hfdol.viewer.html.md#hfdol.viewer.statistics)(dataset, \*[, config, split, token])  | Per-column statistics of one split (nulls, min/max/mean, histograms, frequencies). |
+
+### Exceptions
+
+| [`ViewerError`](_autosummary/hfdol.viewer.html.md#hfdol.viewer.ViewerError)   | The dataset viewer answered with an error (unknown dataset, not ready, gated...).   |
+|----------------------------------------------------------------|-------------------------------------------------------------------------------------|
+
+### *exception* hfdol.viewer.ViewerError
+
+Bases: [`RuntimeError`](https://docs.python.org/3/builtins/exceptions.html#RuntimeError)
+
+The dataset viewer answered with an error (unknown dataset, not ready, gated…).
+
+### hfdol.viewer.croissant(dataset, , token=None)
+
+The dataset’s Croissant record (JSON-LD), as the Hub generates it.
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### hfdol.viewer.first_rows(dataset, , config=None, split=None, token=None)
+
+Schema (`features`) and the first rows (up to 100) of one split.
+
+With no `config`/`split` the first split listed by [`splits()`](_autosummary/hfdol.viewer.html.md#hfdol.viewer.splits) is used.
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### hfdol.viewer.info(dataset, , config=None, token=None)
+
+Dataset info as computed by the viewer (features, sizes, description, licence…).
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### hfdol.viewer.is_valid(dataset, , token=None)
+
+Which viewer features work for this dataset (`viewer`, `preview`, `search`…).
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### hfdol.viewer.parquet_files(dataset, , token=None)
+
+The Parquet files the Hub converted the dataset to (URL, size, config, split).
+
+Their URLs can be range-read (DuckDB over `https://`) to peek before downloading.
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
+
+### hfdol.viewer.rows(dataset, , config=None, split=None, offset=0, length=100, token=None)
+
+A page of rows from anywhere in a split (`length` at most 100).
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### hfdol.viewer.search_datasets(query, , limit=20, sort=None, token=None)
+
+Search the Hub’s datasets by text; each hit is the Hub’s own JSON record.
+
+`sort` is a Hub sort key such as `"downloads"` or `"likes"` (descending).
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
+
+### hfdol.viewer.size(dataset, , token=None)
+
+Row counts and byte sizes, per dataset, config and split.
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### hfdol.viewer.splits(dataset, , token=None)
+
+The (config, split) pairs of a dataset.
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
+
+### hfdol.viewer.statistics(dataset, , config=None, split=None, token=None)
+
+Per-column statistics of one split (nulls, min/max/mean, histograms, frequencies).
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
 
 # about-this-build.html.md
@@ -908,18 +1306,18 @@ Huggingface interface
 
 # About this build
 
-This documentation was built on **2026-09-22 14:36 UTC** from commit <a href="https://github.com/thorwhalen/hfdol/commit/d634c6bb261f8d7a3702e769bcade2c86c8d08a6"><code>d634c6b</code></a> on branch <code>main</code>, for **hfdol 0.1.20** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-03 10:30 UTC** from commit <a href="https://github.com/thorwhalen/hfdol/commit/c5ca0150b8b2781420cf5c3a050b1346389df7b4"><code>c5ca015</code></a> on branch <code>main</code>, for **hfdol 0.1.21** (from <code>pyproject.toml</code>).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.1.20) is behind the latest release on PyPI (0.1.21): `pip install hfdol` gives newer code than these docs describe.
+- The documented version (0.1.21) is behind the latest release on PyPI (0.1.22): `pip install hfdol` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                         |
 |---------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/hfdol/commit/d634c6bb261f8d7a3702e769bcade2c86c8d08a6"><code>d634c6bb261f8d7a3702e769bcade2c86c8d08a6</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/hfdol/commit/c5ca0150b8b2781420cf5c3a050b1346389df7b4"><code>c5ca0150b8b2781420cf5c3a050b1346389df7b4</code></a> |
 | Branch              | <code>main</code>                                                                                                                                       |
 | Tags at this commit | none                                                                                                                                                    |
 | Working tree        | clean                                                                                                                                                   |
@@ -930,18 +1328,18 @@ The documentation and the package may be misaligned:
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/hfdol</code>                                                              |
-| Run          | <a href="https://github.com/thorwhalen/hfdol/actions/runs/35741246649">35741246649</a>     |
+| Run          | <a href="https://github.com/thorwhalen/hfdol/actions/runs/47086506360">47086506360</a>     |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>d634c6bb261f8d7a3702e769bcade2c86c8d08a6</code> (in the history of the built commit) |
+| Event commit | <code>c5ca0150b8b2781420cf5c3a050b1346389df7b4</code> (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.12  |
-| Sphinx   | 9.1.0   |
+| epythet  | 0.2.25  |
+| Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
-| Python   | 3.12.14 |
+| Python   | 3.12.16 |
 
 ## Configuration as resolved
 
@@ -957,14 +1355,14 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/hfdol/0.1.21/">0.1.21</a>, newer than the documented version (0.1.20).
+Latest release: <a href="https://pypi.org/project/hfdol/0.1.22/">0.1.22</a>, newer than the documented version (0.1.21).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/hfdol && cd hfdol
-git checkout d634c6bb261f8d7a3702e769bcade2c86c8d08a6
-pip install "epythet==0.2.12"
+git checkout c5ca0150b8b2781420cf5c3a050b1346389df7b4
+pip install "epythet==0.2.25"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 
@@ -1005,7 +1403,7 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # API reference
 
-| [`hfdol`](_autosummary/hfdol.html.md#module-hfdol)   | Huggingface interface   |
-|-----------------------------------------------------------------------|-------------------------|
+| [`hfdol`](_autosummary/hfdol.html.md#module-hfdol)   | Huggingface interface.   |
+|-----------------------------------------------------------------------|--------------------------|
 
 

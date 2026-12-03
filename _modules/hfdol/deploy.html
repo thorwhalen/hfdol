@@ -29,7 +29,8 @@
   <meta property="og:title" content="hfdol.deploy | hfdol" />
   <meta name="twitter:title" content="hfdol.deploy | hfdol" />
   <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
-  <link rel="stylesheet" type="text/css" href="../../_static/theme.css?v=d6d7c91b" />
+  <link rel="stylesheet" type="text/css" href="../../_static/theme.css?v=009055c6" />
+  <link rel="stylesheet" type="text/css" href="../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
   <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
   <link rel="stylesheet" type="text/css" href="../../_static/epythet.css?v=089a7bd0" />
   <link rel="search" title="Search" href="../../search.html" />
@@ -113,6 +114,7 @@
   <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../api.html">API reference</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../_autosummary/hfdol.html">hfdol</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/hfdol.viewer.html">hfdol.viewer</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../_autosummary/hfdol.base.html">hfdol.base</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../_autosummary/hfdol.deploy.html">hfdol.deploy</a></li>
 </ul>
@@ -225,7 +227,7 @@
 </span><span id="line-61">
 </span><span id="line-62">
 <div class="viewcode-block" id="ensure_write_token">
-<a class="viewcode-back" href="../../_autosummary/hfdol.deploy.html#hfdol.deploy.ensure_write_token">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/hfdol.deploy.html#hfdol.ensure_write_token">[docs]</a>
 </span><span id="line-63"><span class="k">def</span><span class="w"> </span><span class="nf">ensure_write_token</span><span class="p">(</span>
 </span><span id="line-64">    <span class="o">*</span><span class="p">,</span>
 </span><span id="line-65">    <span class="n">env_var</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">DFLT_TOKEN_VAR</span><span class="p">,</span>
@@ -277,7 +279,7 @@
 </span><span id="line-110">
 </span><span id="line-111">
 <div class="viewcode-block" id="create_or_update_space">
-<a class="viewcode-back" href="../../_autosummary/hfdol.deploy.html#hfdol.deploy.create_or_update_space">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/hfdol.deploy.html#hfdol.create_or_update_space">[docs]</a>
 </span><span id="line-112"><span class="k">def</span><span class="w"> </span><span class="nf">create_or_update_space</span><span class="p">(</span>
 </span><span id="line-113">    <span class="n">repo_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
 </span><span id="line-114">    <span class="o">*</span><span class="p">,</span>
@@ -317,7 +319,7 @@
 </span><span id="line-147">
 </span><span id="line-148">
 <div class="viewcode-block" id="upload_app_dir">
-<a class="viewcode-back" href="../../_autosummary/hfdol.deploy.html#hfdol.deploy.upload_app_dir">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/hfdol.deploy.html#hfdol.upload_app_dir">[docs]</a>
 </span><span id="line-149"><span class="k">def</span><span class="w"> </span><span class="nf">upload_app_dir</span><span class="p">(</span>
 </span><span id="line-150">    <span class="n">repo_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
 </span><span id="line-151">    <span class="n">folder_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">,</span>
@@ -363,7 +365,7 @@
 </span><span id="line-190">
 </span><span id="line-191">
 <div class="viewcode-block" id="factory_reboot">
-<a class="viewcode-back" href="../../_autosummary/hfdol.deploy.html#hfdol.deploy.factory_reboot">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/hfdol.deploy.html#hfdol.factory_reboot">[docs]</a>
 </span><span id="line-192"><span class="k">def</span><span class="w"> </span><span class="nf">factory_reboot</span><span class="p">(</span><span class="n">repo_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">token</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 </span><span id="line-193"><span class="w">    </span><span class="sd">"""Trigger a from-scratch rebuild of the Space (busts Docker layer cache).</span>
 </span><span id="line-194">
@@ -384,7 +386,7 @@
 </span><span id="line-208">
 </span><span id="line-209">
 <div class="viewcode-block" id="BuildResult">
-<a class="viewcode-back" href="../../_autosummary/hfdol.deploy.html#hfdol.deploy.BuildResult">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/hfdol.deploy.html#hfdol.BuildResult">[docs]</a>
 </span><span id="line-210"><span class="nd">@dataclass</span>
 </span><span id="line-211"><span class="k">class</span><span class="w"> </span><span class="nc">BuildResult</span><span class="p">:</span>
 </span><span id="line-212"><span class="w">    </span><span class="sd">"""Outcome of waiting for a Space build."""</span>
@@ -401,7 +403,7 @@
 </span><span id="line-222">
 </span><span id="line-223">
 <div class="viewcode-block" id="wait_for_build">
-<a class="viewcode-back" href="../../_autosummary/hfdol.deploy.html#hfdol.deploy.wait_for_build">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/hfdol.deploy.html#hfdol.wait_for_build">[docs]</a>
 </span><span id="line-224"><span class="k">def</span><span class="w"> </span><span class="nf">wait_for_build</span><span class="p">(</span>
 </span><span id="line-225">    <span class="n">repo_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
 </span><span id="line-226">    <span class="o">*</span><span class="p">,</span>
@@ -459,7 +461,7 @@
 </span><span id="line-277">
 </span><span id="line-278">
 <div class="viewcode-block" id="deploy_webapp">
-<a class="viewcode-back" href="../../_autosummary/hfdol.deploy.html#hfdol.deploy.deploy_webapp">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/hfdol.deploy.html#hfdol.deploy_webapp">[docs]</a>
 </span><span id="line-279"><span class="k">def</span><span class="w"> </span><span class="nf">deploy_webapp</span><span class="p">(</span>
 </span><span id="line-280">    <span class="n">repo_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
 </span><span id="line-281">    <span class="n">source_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">,</span>
@@ -532,7 +534,7 @@
 </span><span id="line-347">
 </span><span id="line-348">
 <div class="viewcode-block" id="render_pypi_webapp_dockerfile">
-<a class="viewcode-back" href="../../_autosummary/hfdol.deploy.html#hfdol.deploy.render_pypi_webapp_dockerfile">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/hfdol.deploy.html#hfdol.render_pypi_webapp_dockerfile">[docs]</a>
 </span><span id="line-349"><span class="k">def</span><span class="w"> </span><span class="nf">render_pypi_webapp_dockerfile</span><span class="p">(</span>
 </span><span id="line-350">    <span class="n">package</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
 </span><span id="line-351">    <span class="o">*</span><span class="p">,</span>
@@ -594,7 +596,7 @@
 </span><span id="line-406">
 </span><span id="line-407">
 <div class="viewcode-block" id="render_space_readme">
-<a class="viewcode-back" href="../../_autosummary/hfdol.deploy.html#hfdol.deploy.render_space_readme">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/hfdol.deploy.html#hfdol.render_space_readme">[docs]</a>
 </span><span id="line-408"><span class="k">def</span><span class="w"> </span><span class="nf">render_space_readme</span><span class="p">(</span>
 </span><span id="line-409">    <span class="n">title</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
 </span><span id="line-410">    <span class="o">*</span><span class="p">,</span>
@@ -640,7 +642,7 @@
 </span><span id="line-449">
 </span><span id="line-450">
 <div class="viewcode-block" id="stage_webapp">
-<a class="viewcode-back" href="../../_autosummary/hfdol.deploy.html#hfdol.deploy.stage_webapp">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/hfdol.deploy.html#hfdol.stage_webapp">[docs]</a>
 </span><span id="line-451"><span class="k">def</span><span class="w"> </span><span class="nf">stage_webapp</span><span class="p">(</span>
 </span><span id="line-452">    <span class="o">*</span><span class="p">,</span>
 </span><span id="line-453">    <span class="n">staging_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">,</span>
@@ -733,12 +735,12 @@
 </footer>
     </div>
     
-    <script src="../../_static/documentation_options.js?v=17aaaefc"></script>
+    <script src="../../_static/documentation_options.js?v=b3d22ae5"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../../_static/copybutton.js?v=fd10adb8"></script>
-    <script defer="defer" src="../../_static/theme.js?v=5db23cf8"></script>
+    <script defer="defer" src="../../_static/theme.js?v=49cc6205"></script>
     <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.12.1/dist/mermaid.esm.min.mjs";
 
 

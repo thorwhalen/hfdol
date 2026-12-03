@@ -1,0 +1,27 @@
+hfdol.viewer
+============
+
+.. automodule:: hfdol.viewer
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      croissant
+      first_rows
+      info
+      is_valid
+      parquet_files
+      rows
+      search_datasets
+      size
+      splits
+      statistics
+   
+   .. rubric:: Exceptions
+
+   .. autosummary::
+   
+      ViewerError
+   

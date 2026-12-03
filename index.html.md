@@ -80,6 +80,21 @@ data = hfdol.datasets[result]  # You can pass the DatasetInfo object directly
 Note that the `gated=False` was to make sure you get models that you have access to.
 For more search options, see the [HuggingFace Hub documentation](https://huggingface.co/docs/huggingface_hub/package_reference/hf_api#huggingface_hub.HfApi.list_datasets).
 
+#### Look inside a remote dataset before downloading it
+
+`hfdol.viewer` talks to the Hub’s dataset viewer, which has already computed the schema, first rows, statistics and Parquet files of most public datasets. It is standard library only, so it imports in milliseconds.
+
+```python
+from hfdol import viewer
+
+viewer.search_datasets("llm pricing", limit=5)           # Hub search hits (dicts)
+viewer.splits("labofsahil/LLM-Pricing-Data")             # the (config, split) pairs
+page = viewer.first_rows("labofsahil/LLM-Pricing-Data")  # features + first rows
+viewer.statistics("labofsahil/LLM-Pricing-Data")         # per-column statistics
+viewer.parquet_files("labofsahil/LLM-Pricing-Data")      # Parquet URLs, range-readable
+viewer.croissant("labofsahil/LLM-Pricing-Data")          # Croissant JSON-LD record
+```
+
 #### A useful recipe: Get a table of result infos
 
 You can use this to get a dataframe of the first/next `n` results of the results iterable:
