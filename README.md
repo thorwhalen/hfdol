@@ -84,12 +84,12 @@ For more search options, see the [HuggingFace Hub documentation](https://hugging
 ```python
 from hfdol import viewer
 
-viewer.search_datasets("llm pricing", limit=5)           # Hub search hits (dicts)
-viewer.splits("labofsahil/LLM-Pricing-Data")             # the (config, split) pairs
+viewer.search_datasets("llm pricing", limit=5)  # Hub search hits (dicts)
+viewer.splits("labofsahil/LLM-Pricing-Data")  # the (config, split) pairs
 page = viewer.first_rows("labofsahil/LLM-Pricing-Data")  # features + first rows
-viewer.statistics("labofsahil/LLM-Pricing-Data")         # per-column statistics
-viewer.parquet_files("labofsahil/LLM-Pricing-Data")      # Parquet URLs, range-readable
-viewer.croissant("labofsahil/LLM-Pricing-Data")          # Croissant JSON-LD record
+viewer.statistics("labofsahil/LLM-Pricing-Data")  # per-column statistics
+viewer.parquet_files("labofsahil/LLM-Pricing-Data")  # Parquet URLs, range-readable
+viewer.croissant("labofsahil/LLM-Pricing-Data")  # Croissant JSON-LD record
 ```
 
 #### A useful recipe: Get a table of result infos

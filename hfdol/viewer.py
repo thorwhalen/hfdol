@@ -127,7 +127,12 @@ def rows(
     """A page of rows from anywhere in a split (``length`` at most 100)."""
     config, split = _resolve_split(dataset, config, split, token)
     url = _viewer_url(
-        "rows", dataset=dataset, config=config, split=split, offset=offset, length=length
+        "rows",
+        dataset=dataset,
+        config=config,
+        split=split,
+        offset=offset,
+        length=length,
     )
     return _get_json(url, token=token)
 
@@ -162,4 +167,6 @@ def parquet_files(dataset: str, *, token: str | None = None) -> list[dict]:
 
 def croissant(dataset: str, *, token: str | None = None) -> dict:
     """The dataset's Croissant record (JSON-LD), as the Hub generates it."""
-    return _get_json(f"{HUB_API_ROOT}/datasets/{quote(dataset, safe='/')}/croissant", token=token)
+    return _get_json(
+        f"{HUB_API_ROOT}/datasets/{quote(dataset, safe='/')}/croissant", token=token
+    )
