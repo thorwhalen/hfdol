@@ -32,6 +32,7 @@ from huggingface_hub import (
     space_info,
     paper_info,
 )
+from huggingface_hub.errors import CacheNotFound
 from huggingface_hub.hf_api import DatasetInfo, ModelInfo, SpaceInfo, PaperInfo
 
 
@@ -235,7 +236,10 @@ def list_local_repos(repo_type):
     Returns:
         list: A list of repo IDs for repositories of the specified type.
     """
-    cache_info = scan_cache_dir()
+    try:
+        cache_info = scan_cache_dir()
+    except CacheNotFound:  # nothing downloaded yet
+        return []
     return [repo.repo_id for repo in cache_info.repos if repo.repo_type == repo_type]
 
 
@@ -323,7 +327,11 @@ class HfMapping(Mapping):
         return iter(self._keys())
 
     def __contains__(self, key):
-        """Whether ``key`` is a local repository (checked without loading anything)."""
+        """Whether ``key`` is a local repository (checked without loading anything).
+
+        Like iteration, this only sees the hub's cache: ``key in papers`` is False
+        (papers are not cached there), while ``papers[key]`` fetches the paper.
+        """
         try:
             key = ensure_id(key)
         except ValueError:

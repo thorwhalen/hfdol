@@ -25,3 +25,17 @@ def test_in_with_a_key_that_is_no_repo_id(local_datasets):
     store, loads = local_datasets
     assert 42 not in store
     assert loads == []
+
+
+def test_in_before_anything_was_downloaded(monkeypatch, tmp_path):
+    monkeypatch.setenv("HF_HUB_CACHE", str(tmp_path / "no-cache-yet"))
+    monkeypatch.setattr(base, "scan_cache_dir", _scan_missing_cache(tmp_path))
+    store = base.HfDatasets()
+    assert "me/anything" not in store
+    assert list(store) == [] and len(store) == 0
+
+
+def _scan_missing_cache(tmp_path):
+    from huggingface_hub import scan_cache_dir
+
+    return lambda: scan_cache_dir(tmp_path / "no-cache-yet")
