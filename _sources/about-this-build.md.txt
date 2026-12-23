@@ -5,21 +5,21 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-12-23 15:48 UTC** from commit <a href="https://github.com/thorwhalen/hfdol/commit/751b1e4e187829c5257c15066813507e2730fdbb"><code>751b1e4</code></a> on branch <code>main</code>, for **hfdol 0.1.23** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-23 16:49 UTC** from commit <a href="https://github.com/thorwhalen/hfdol/commit/22ef713507f53ac22861ec9cd308c421dfee3a4e"><code>22ef713</code></a> on branch <code>main</code>, for **hfdol 0.1.25** (from <code>pyproject.toml</code>).
 
 :::{warning}
 The documentation and the package may be misaligned:
 
-- The documented version (0.1.23) is behind the latest release on PyPI (0.1.24): `pip install hfdol` gives newer code than these docs describe.
+- The documented version (0.1.25) is ahead of the latest release on PyPI (0.1.24): these docs describe unreleased code.
 :::
 
 ## Source
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/thorwhalen/hfdol/commit/751b1e4e187829c5257c15066813507e2730fdbb"><code>751b1e4e187829c5257c15066813507e2730fdbb</code></a> |
+| Commit | <a href="https://github.com/thorwhalen/hfdol/commit/22ef713507f53ac22861ec9cd308c421dfee3a4e"><code>22ef713507f53ac22861ec9cd308c421dfee3a4e</code></a> |
 | Branch | <code>main</code> |
-| Tags at this commit | none |
+| Tags at this commit | <code>0.1.25</code> |
 | Working tree | clean |
 | Remote | <code>https://github.com/thorwhalen/hfdol</code> |
 
@@ -28,15 +28,15 @@ The documentation and the package may be misaligned:
 | | |
 |---|---|
 | Repository | <code>thorwhalen/hfdol</code> |
-| Run | <a href="https://github.com/thorwhalen/hfdol/actions/runs/51372903185">51372903185</a> |
+| Run | <a href="https://github.com/thorwhalen/hfdol/actions/runs/51386013510">51386013510</a> |
 | Ref | <code>refs/heads/main</code> |
-| Event commit | <code>751b1e4e187829c5257c15066813507e2730fdbb</code> (in the history of the built commit) |
+| Event commit | <code>e59c76f5be365c8fb4ed6ec810e4a14b8c8d29e9</code> (in the history of the built commit) |
 
 ## Tools
 
 | | |
 |---|---|
-| epythet | 0.2.28 |
+| epythet | 0.2.30 |
 | Sphinx | 9.1.1 |
 | docutils | 0.22.4 |
 | Python | 3.12.16 |
@@ -55,14 +55,14 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/hfdol/0.1.24/">0.1.24</a>, newer than the documented version (0.1.23).
+Latest release: <a href="https://pypi.org/project/hfdol/0.1.24/">0.1.24</a>, older than the documented version (0.1.25).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/hfdol && cd hfdol
-git checkout 751b1e4e187829c5257c15066813507e2730fdbb
-pip install "epythet==0.2.28"
+git checkout 22ef713507f53ac22861ec9cd308c421dfee3a4e
+pip install "epythet==0.2.30"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 
