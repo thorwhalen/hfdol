@@ -23,6 +23,7 @@ import pathlib
 import re
 import subprocess
 import sys
+from ipaddress import ip_address
 from urllib.parse import urlsplit
 
 from hfdol.deploy import (
@@ -42,24 +43,44 @@ def source_url(repo_dir: pathlib.Path) -> str | None:
         ).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         return None
-    scp = re.match(r"^[\w.-]+@([^:/]+):(.+)$", remote)  # git@host:owner/repo
+    scheme = "https"
+    scp = re.match(r"^[\w.-]+@([^:/@\[\]]+):(.+)$", remote)  # git@host:owner/repo
     if scp:
         host, path = scp.groups()
+        over_ssh = True
     else:
         parts = urlsplit(remote)
         try:
             port = parts.port
         except ValueError:  # a malformed port
             return None
-        if parts.scheme.lower() not in ("http", "https", "ssh", "git") or not parts.hostname:
+        given = parts.scheme.lower()
+        if given not in ("http", "https", "ssh", "git") or not parts.hostname:
             return None
         host = parts.hostname  # no user, password or token
-        if port and parts.scheme.lower() in ("http", "https"):
-            host = f"{host}:{port}"
-        path = parts.path
-    path = path.split("?")[0].split("#")[0].strip("/")
-    path = path[: -len(".git")] if path.endswith(".git") else path
-    return f"https://{host}/{path}" if path else None
+        over_ssh = given in ("ssh", "git")
+        if not over_ssh:
+            if ":" in host:
+                host = f"[{host}]"
+            if port and port != {"http": 80, "https": 443}[given]:
+                host, scheme = f"{host}:{port}", given
+        path = parts.path[1:] if over_ssh else parts.path  # ssh://host/owner/repo
+    if over_ssh and not _public_forge(host, path):
+        return None  # a private machine's name and paths stay off the public page
+    path = path.split("?")[0].split("#")[0].strip().strip("/")
+    path = path[: -len(".git")] if path.lower().endswith(".git") else path
+    return f"{scheme}://{host}/{path}" if path else None
+
+
+def _public_forge(host: str, path: str) -> bool:
+    """Whether an ssh remote looks like a hosted forge (a domain, an ``owner/repo``
+    path) rather than a machine of one's own (a bare name, an address, a full path)."""
+    try:
+        ip_address(host)
+        return False
+    except ValueError:
+        pass
+    return "." in host and not path.startswith(("/", "~"))
 
 
 def space_readme_body(title: str, *, repo_dir: pathlib.Path, package: str) -> str:
