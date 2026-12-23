@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import pathlib
+import re
 import subprocess
 import sys
 
@@ -29,6 +30,38 @@ from hfdol.deploy import (
     render_space_readme,
     stage_webapp,
 )
+
+
+def source_url(repo_dir: pathlib.Path) -> str | None:
+    """The web address of the repo's ``origin`` remote, without credentials; None if none."""
+    try:
+        remote = subprocess.run(
+            ["git", "-C", str(repo_dir), "remote", "get-url", "origin"],
+            capture_output=True, text=True, check=True,
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    scp = re.match(r"^[\w.-]+@([^:/]+):(.+)$", remote)  # git@host:owner/repo
+    if scp:
+        host, path = scp.groups()
+    else:
+        url = re.match(r"^(?:https?|ssh|git)://(?:[^@/]+@)?([^/:]+)(?::\d+)?/(.+)$", remote)
+        if not url:
+            return None
+        host, path = url.groups()
+    path = path.rstrip("/")
+    path = path[: -len(".git")] if path.endswith(".git") else path
+    return f"https://{host}/{path}"
+
+
+def space_readme_body(title: str, *, repo_dir: pathlib.Path, package: str) -> str:
+    """The Space page: the title, the source repo (when it has a remote), the package."""
+    lines = [f"# {title}", ""]
+    source = source_url(repo_dir)
+    if source:
+        lines.append(f"- Source: {source}")
+    lines.append(f"- Package: https://pypi.org/project/{package}/")
+    return "\n".join(lines) + "\n"
 
 
 def build_ui(repo_dir: pathlib.Path) -> None:
@@ -105,7 +138,7 @@ def main() -> None:
         ),
         readme_text=render_space_readme(
             title=title,
-            body=f"# {title}\n\n- Source: (your GitHub repo)\n- Package: https://pypi.org/project/{args.package}/",
+            body=space_readme_body(title, repo_dir=repo_dir, package=args.package),
         ),
     )
 
