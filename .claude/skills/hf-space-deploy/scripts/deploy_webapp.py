@@ -23,6 +23,7 @@ import pathlib
 import re
 import subprocess
 import sys
+from urllib.parse import urlsplit
 
 from hfdol.deploy import (
     deploy_webapp,
@@ -45,13 +46,20 @@ def source_url(repo_dir: pathlib.Path) -> str | None:
     if scp:
         host, path = scp.groups()
     else:
-        url = re.match(r"^(?:https?|ssh|git)://(?:[^@/]+@)?([^/:]+)(?::\d+)?/(.+)$", remote)
-        if not url:
+        parts = urlsplit(remote)
+        try:
+            port = parts.port
+        except ValueError:  # a malformed port
             return None
-        host, path = url.groups()
-    path = path.rstrip("/")
+        if parts.scheme.lower() not in ("http", "https", "ssh", "git") or not parts.hostname:
+            return None
+        host = parts.hostname  # no user, password or token
+        if port and parts.scheme.lower() in ("http", "https"):
+            host = f"{host}:{port}"
+        path = parts.path
+    path = path.split("?")[0].split("#")[0].strip("/")
     path = path[: -len(".git")] if path.endswith(".git") else path
-    return f"https://{host}/{path}"
+    return f"https://{host}/{path}" if path else None
 
 
 def space_readme_body(title: str, *, repo_dir: pathlib.Path, package: str) -> str:
