@@ -207,6 +207,21 @@ def factory_reboot(repo_id: str, *, token: Optional[str] = None) -> None:
     print(f"Reboot signaled. Logs: https://huggingface.co/spaces/{repo_id}/logs")
 
 
+# Space runtime stages (huggingface_hub.SpaceStage) at which waiting ends; any
+# other stage (BUILDING, RUNNING_BUILDING, APP_STARTING...) is on its way
+_SUCCEEDED_STAGES = frozenset({"RUNNING"})
+_FAILED_STAGES = frozenset(
+    {
+        "BUILD_ERROR",
+        "RUNTIME_ERROR",
+        "CONFIG_ERROR",
+        "NO_APP_FILE",
+        "PAUSED",
+        "STOPPED",
+    }
+)
+
+
 @dataclass
 class BuildResult:
     """Outcome of waiting for a Space build."""
@@ -218,7 +233,7 @@ class BuildResult:
 
     @property
     def succeeded(self) -> bool:
-        return self.final_stage in ("RUNNING", "RUNNING_BUILDING")
+        return self.final_stage in _SUCCEEDED_STAGES
 
 
 def wait_for_build(
@@ -231,8 +246,10 @@ def wait_for_build(
 ) -> BuildResult:
     """Poll Space status until it lands in a terminal state or times out.
 
-    Terminal states: ``RUNNING``, ``RUNNING_BUILDING`` (success); ``BUILD_ERROR``,
-    ``RUNTIME_ERROR`` (failure). Times out after ``timeout`` seconds.
+    Terminal states: ``RUNNING`` (success); ``BUILD_ERROR``, ``RUNTIME_ERROR``,
+    ``CONFIG_ERROR``, ``NO_APP_FILE``, ``PAUSED``, ``STOPPED`` (failure). Any other
+    stage, ``RUNNING_BUILDING`` included, keeps it polling. Times out after
+    ``timeout`` seconds.
 
     :param repo_id: ``owner/space-name``.
     :param token: Write token (read access also fine); defaults to env.
@@ -262,9 +279,7 @@ def wait_for_build(
             on_stage_change(stage, elapsed)
             seen.append(stage)
             last = stage
-        if stage in ("RUNNING", "RUNNING_BUILDING"):
-            return BuildResult(stage, int(time.time() - started), False, seen)
-        if stage in ("BUILD_ERROR", "RUNTIME_ERROR"):
+        if stage in _SUCCEEDED_STAGES or stage in _FAILED_STAGES:
             return BuildResult(stage, int(time.time() - started), False, seen)
         time.sleep(poll_interval)
 
