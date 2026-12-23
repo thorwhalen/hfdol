@@ -322,6 +322,14 @@ class HfMapping(Mapping):
         """Iterate through keys to local repositories."""
         return iter(self._keys())
 
+    def __contains__(self, key):
+        """Whether ``key`` is a local repository (checked without loading anything)."""
+        try:
+            key = ensure_id(key)
+        except ValueError:
+            return False
+        return key in self._keys()
+
     def __len__(self):
         """Number of local repositories."""
         return len(self._keys())
