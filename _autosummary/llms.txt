@@ -2,7 +2,6 @@
 
 > Simple Mapping interface to HuggingFace
 
-
 ## Pages in this subsection
 
 - [hfdol](hfdol.html.md): Huggingface interface.

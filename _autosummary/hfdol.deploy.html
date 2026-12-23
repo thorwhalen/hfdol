@@ -410,8 +410,10 @@ artifacts are removed).</p></li>
 <dt class="sig sig-object py" id="hfdol.deploy.wait_for_build">
 <span class="sig-prename descclassname"><span class="pre">hfdol.deploy.</span></span><span class="sig-name descname"><span class="pre">wait_for_build</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">repo_id</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">token</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">900</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">poll_interval</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">15</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">on_stage_change</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/hfdol/deploy.html#wait_for_build"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#hfdol.deploy.wait_for_build" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#hfdol.deploy.wait_for_build'">¶</a></dt>
 <dd><p>Poll Space status until it lands in a terminal state or times out.</p>
-<p>Terminal states: <code class="docutils literal notranslate"><span class="pre">RUNNING</span></code>, <code class="docutils literal notranslate"><span class="pre">RUNNING_BUILDING</span></code> (success); <code class="docutils literal notranslate"><span class="pre">BUILD_ERROR</span></code>,
-<code class="docutils literal notranslate"><span class="pre">RUNTIME_ERROR</span></code> (failure). Times out after <code class="docutils literal notranslate"><span class="pre">timeout</span></code> seconds.</p>
+<p>Terminal states: <code class="docutils literal notranslate"><span class="pre">RUNNING</span></code> (success); <code class="docutils literal notranslate"><span class="pre">BUILD_ERROR</span></code>, <code class="docutils literal notranslate"><span class="pre">RUNTIME_ERROR</span></code>,
+<code class="docutils literal notranslate"><span class="pre">CONFIG_ERROR</span></code>, <code class="docutils literal notranslate"><span class="pre">NO_APP_FILE</span></code>, <code class="docutils literal notranslate"><span class="pre">PAUSED</span></code>, <code class="docutils literal notranslate"><span class="pre">STOPPED</span></code> (failure). Any other
+stage, <code class="docutils literal notranslate"><span class="pre">RUNNING_BUILDING</span></code> included, keeps it polling. Times out after
+<code class="docutils literal notranslate"><span class="pre">timeout</span></code> seconds.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -458,7 +460,7 @@ invoked each time the stage transitions. Default prints to stdout.</p></li>
 </div>
 </footer>
 </div>
-<script src="../_static/documentation_options.js?v=b3d22ae5"></script>
+<script src="../_static/documentation_options.js?v=842aa08f"></script>
 <script src="../_static/doctools.js?v=fd6eb6e6"></script>
 <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

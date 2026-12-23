@@ -54,14 +54,14 @@ Bases: [`RuntimeError`](https://docs.python.org/3/builtins/exceptions.html#Runti
 
 The dataset viewer answered with an error (unknown dataset, not ready, gated…).
 
-### hfdol.viewer.croissant(dataset, , token=None)
+### hfdol.viewer.croissant(dataset, `*`, token=None)
 
 The dataset’s Croissant record (JSON-LD), as the Hub generates it.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### hfdol.viewer.first_rows(dataset, , config=None, split=None, token=None)
+### hfdol.viewer.first_rows(dataset, `*`, config=None, split=None, token=None)
 
 Schema (`features`) and the first rows (up to 100) of one split.
 
@@ -70,21 +70,21 @@ With no `config`/`split` the first split listed by [`splits()`](#hfdol.viewer.sp
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### hfdol.viewer.info(dataset, , config=None, token=None)
+### hfdol.viewer.info(dataset, `*`, config=None, token=None)
 
 Dataset info as computed by the viewer (features, sizes, description, licence…).
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### hfdol.viewer.is_valid(dataset, , token=None)
+### hfdol.viewer.is_valid(dataset, `*`, token=None)
 
 Which viewer features work for this dataset (`viewer`, `preview`, `search`…).
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### hfdol.viewer.parquet_files(dataset, , token=None)
+### hfdol.viewer.parquet_files(dataset, `*`, token=None)
 
 The Parquet files the Hub converted the dataset to (URL, size, config, split).
 
@@ -93,14 +93,14 @@ Their URLs can be range-read (DuckDB over `https://`) to peek before downloading
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### hfdol.viewer.rows(dataset, , config=None, split=None, offset=0, length=100, token=None)
+### hfdol.viewer.rows(dataset, `*`, config=None, split=None, offset=0, length=100, token=None)
 
 A page of rows from anywhere in a split (`length` at most 100).
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### hfdol.viewer.search_datasets(query, , limit=20, sort=None, token=None)
+### hfdol.viewer.search_datasets(query, `*`, limit=20, sort=None, token=None)
 
 Search the Hub’s datasets by text; each hit is the Hub’s own JSON record.
 
@@ -109,21 +109,21 @@ Search the Hub’s datasets by text; each hit is the Hub’s own JSON record.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### hfdol.viewer.size(dataset, , token=None)
+### hfdol.viewer.size(dataset, `*`, token=None)
 
 Row counts and byte sizes, per dataset, config and split.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### hfdol.viewer.splits(dataset, , token=None)
+### hfdol.viewer.splits(dataset, `*`, token=None)
 
 The (config, split) pairs of a dataset.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### hfdol.viewer.statistics(dataset, , config=None, split=None, token=None)
+### hfdol.viewer.statistics(dataset, `*`, config=None, split=None, token=None)
 
 Per-column statistics of one split (nulls, min/max/mean, histograms, frequencies).
 

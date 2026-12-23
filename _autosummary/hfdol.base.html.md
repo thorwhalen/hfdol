@@ -82,7 +82,7 @@ Can be used in two ways:
 1. Via subclasses (HfDatasets, HfModels, etc.) for common types - best UX
 2. Via direct parameterization for less common types or dynamic use
 
-#### get_size(key, , unit_bytes=1073741824)
+#### get_size(key, `*`, unit_bytes=1073741824)
 
 Get size (by default, in GiB) of an item from it’s key (repo ID)
 
@@ -193,7 +193,7 @@ Bases: [`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Enum`](h
 
 Valid HuggingFace repository types.
 
-### hfdol.base.get_size(repo_id, , unit_bytes=1073741824, repo_type)
+### hfdol.base.get_size(repo_id, `*`, unit_bytes=1073741824, repo_type)
 
 Calculates the total size of a Hugging Face repository (model, dataset, or space) in GiB.
 

@@ -58,7 +58,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Outcome of waiting for a Space build.
 
-### hfdol.deploy.create_or_update_space(repo_id, , sdk='docker', private=False, token=None, exist_ok=True)
+### hfdol.deploy.create_or_update_space(repo_id, `*`, sdk='docker', private=False, token=None, exist_ok=True)
 
 Create an HF Space if it doesn’t exist; otherwise return its info.
 
@@ -74,7 +74,7 @@ Idempotent. Safe to call before every deploy.
 * **Returns:**
   `SpaceInfo` for the (now-existing) Space.
 
-### hfdol.deploy.deploy_webapp(repo_id, source_dir, , sdk='docker', private=False, token=None, message='Deploy webapp', ignore_patterns=('node_modules/\*\*', '_\_pycache_\_/\*\*', '\*.pyc', '.DS_Store', '.git/\*\*'), delete_patterns=None, rebuild=True, wait=True, timeout=900)
+### hfdol.deploy.deploy_webapp(repo_id, source_dir, `*`, sdk='docker', private=False, token=None, message='Deploy webapp', ignore_patterns=('node_modules/\*\*', '_\_pycache_\_/\*\*', '\*.pyc', '.DS_Store', '.git/\*\*'), delete_patterns=None, rebuild=True, wait=True, timeout=900)
 
 End-to-end: create-if-missing → upload → factory reboot → wait for build.
 
@@ -102,7 +102,7 @@ everything that goes on the Space repo: `Dockerfile`, `README.md`
 * **Returns:**
   [`BuildResult`](#hfdol.deploy.BuildResult) if `wait=True`, else `None`.
 
-### hfdol.deploy.ensure_write_token(, env_var='HF_WRITE_TOKEN', keys_file=PosixPath('/home/runner/.keys'))
+### hfdol.deploy.ensure_write_token(`*`, env_var='HF_WRITE_TOKEN', keys_file=PosixPath('/home/runner/.keys'))
 
 Return a write-scoped HF token; source `~/.keys` if needed.
 
@@ -120,7 +120,7 @@ in `~/.keys` as `export HF_WRITE_TOKEN=hf_...`.
 * **Raises:**
   [**SystemExit**](https://docs.python.org/3/builtins/exceptions.html#SystemExit) – If no token can be resolved.
 
-### hfdol.deploy.factory_reboot(repo_id, , token=None)
+### hfdol.deploy.factory_reboot(repo_id, `*`, token=None)
 
 Trigger a from-scratch rebuild of the Space (busts Docker layer cache).
 
@@ -134,7 +134,7 @@ version, or when system deps in the Dockerfile changed.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### hfdol.deploy.render_pypi_webapp_dockerfile(package, , extras='web', version_spec='', python_version='3.12', api_module='webapp.api.main:app', port=7860, api_dir='webapp/api', ui_dist_dir='webapp/ui/dist', extra_run_lines=())
+### hfdol.deploy.render_pypi_webapp_dockerfile(package, `*`, extras='web', version_spec='', python_version='3.12', api_module='webapp.api.main:app', port=7860, api_dir='webapp/api', ui_dist_dir='webapp/ui/dist', extra_run_lines=())
 
 Render a Dockerfile for the canonical “PyPI package + FastAPI + React” pattern.
 
@@ -166,7 +166,7 @@ doesn’t exist on the build machine. Pre-building sidesteps the issue.
 * **Returns:**
   The Dockerfile contents as a string.
 
-### hfdol.deploy.render_space_readme(title, , color_from='blue', color_to='green', sdk='docker', port=7860, pinned=False, body='')
+### hfdol.deploy.render_space_readme(title, `*`, color_from='blue', color_to='green', sdk='docker', port=7860, pinned=False, body='')
 
 Render an HF Space README with the YAML frontmatter HF requires.
 
@@ -184,7 +184,7 @@ even for Docker SDK Spaces. Body is appended after.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### hfdol.deploy.stage_webapp(, staging_dir, api_src, ui_dist_src, api_dir_in_space='webapp/api', ui_dist_dir_in_space='webapp/ui/dist', dockerfile_text=None, readme_text=None, extra_files=None)
+### hfdol.deploy.stage_webapp(`*`, staging_dir, api_src, ui_dist_src, api_dir_in_space='webapp/api', ui_dist_dir_in_space='webapp/ui/dist', dockerfile_text=None, readme_text=None, extra_files=None)
 
 Lay out the contents of a Space repo in a local staging directory.
 
@@ -207,7 +207,7 @@ already there for things you didn’t pass (e.g., an existing Dockerfile).
 * **Returns:**
   The staging directory path.
 
-### hfdol.deploy.upload_app_dir(repo_id, folder_path, , message='Update app contents', token=None, ignore_patterns=('node_modules/\*\*', '_\_pycache_\_/\*\*', '\*.pyc', '.DS_Store', '.git/\*\*'), delete_patterns=None)
+### hfdol.deploy.upload_app_dir(repo_id, folder_path, `*`, message='Update app contents', token=None, ignore_patterns=('node_modules/\*\*', '_\_pycache_\_/\*\*', '\*.pyc', '.DS_Store', '.git/\*\*'), delete_patterns=None)
 
 Upload a local folder to an HF Space, replacing the live files.
 
@@ -227,12 +227,14 @@ the local folder are NOT deleted unless you pass `delete_patterns`.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### hfdol.deploy.wait_for_build(repo_id, , token=None, timeout=900, poll_interval=15, on_stage_change=None)
+### hfdol.deploy.wait_for_build(repo_id, `*`, token=None, timeout=900, poll_interval=15, on_stage_change=None)
 
 Poll Space status until it lands in a terminal state or times out.
 
-Terminal states: `RUNNING`, `RUNNING_BUILDING` (success); `BUILD_ERROR`,
-`RUNTIME_ERROR` (failure). Times out after `timeout` seconds.
+Terminal states: `RUNNING` (success); `BUILD_ERROR`, `RUNTIME_ERROR`,
+`CONFIG_ERROR`, `NO_APP_FILE`, `PAUSED`, `STOPPED` (failure). Any other
+stage, `RUNNING_BUILDING` included, keeps it polling. Times out after
+`timeout` seconds.
 
 * **Parameters:**
   * **repo_id** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – `owner/space-name`.

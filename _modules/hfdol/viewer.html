@@ -313,54 +313,61 @@
 </span><span id="line-127"><span class="w">    </span><span class="sd">"""A page of rows from anywhere in a split (``length`` at most 100)."""</span>
 </span><span id="line-128">    <span class="n">config</span><span class="p">,</span> <span class="n">split</span> <span class="o">=</span> <span class="n">_resolve_split</span><span class="p">(</span><span class="n">dataset</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">split</span><span class="p">,</span> <span class="n">token</span><span class="p">)</span>
 </span><span id="line-129">    <span class="n">url</span> <span class="o">=</span> <span class="n">_viewer_url</span><span class="p">(</span>
-</span><span id="line-130">        <span class="s2">"rows"</span><span class="p">,</span> <span class="n">dataset</span><span class="o">=</span><span class="n">dataset</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">,</span> <span class="n">split</span><span class="o">=</span><span class="n">split</span><span class="p">,</span> <span class="n">offset</span><span class="o">=</span><span class="n">offset</span><span class="p">,</span> <span class="n">length</span><span class="o">=</span><span class="n">length</span>
-</span><span id="line-131">    <span class="p">)</span>
-</span><span id="line-132">    <span class="k">return</span> <span class="n">_get_json</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">token</span><span class="o">=</span><span class="n">token</span><span class="p">)</span></div>
+</span><span id="line-130">        <span class="s2">"rows"</span><span class="p">,</span>
+</span><span id="line-131">        <span class="n">dataset</span><span class="o">=</span><span class="n">dataset</span><span class="p">,</span>
+</span><span id="line-132">        <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">,</span>
+</span><span id="line-133">        <span class="n">split</span><span class="o">=</span><span class="n">split</span><span class="p">,</span>
+</span><span id="line-134">        <span class="n">offset</span><span class="o">=</span><span class="n">offset</span><span class="p">,</span>
+</span><span id="line-135">        <span class="n">length</span><span class="o">=</span><span class="n">length</span><span class="p">,</span>
+</span><span id="line-136">    <span class="p">)</span>
+</span><span id="line-137">    <span class="k">return</span> <span class="n">_get_json</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">token</span><span class="o">=</span><span class="n">token</span><span class="p">)</span></div>
 
-</span><span id="line-133">
-</span><span id="line-134">
+</span><span id="line-138">
+</span><span id="line-139">
 <div class="viewcode-block" id="statistics">
 <a class="viewcode-back" href="../../_autosummary/hfdol.viewer.html#hfdol.viewer.statistics">[docs]</a>
-</span><span id="line-135"><span class="k">def</span><span class="w"> </span><span class="nf">statistics</span><span class="p">(</span>
-</span><span id="line-136">    <span class="n">dataset</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span id="line-137">    <span class="o">*</span><span class="p">,</span>
-</span><span id="line-138">    <span class="n">config</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-139">    <span class="n">split</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-140">    <span class="n">token</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-141"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span id="line-142"><span class="w">    </span><span class="sd">"""Per-column statistics of one split (nulls, min/max/mean, histograms, frequencies)."""</span>
-</span><span id="line-143">    <span class="n">config</span><span class="p">,</span> <span class="n">split</span> <span class="o">=</span> <span class="n">_resolve_split</span><span class="p">(</span><span class="n">dataset</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">split</span><span class="p">,</span> <span class="n">token</span><span class="p">)</span>
-</span><span id="line-144">    <span class="n">url</span> <span class="o">=</span> <span class="n">_viewer_url</span><span class="p">(</span><span class="s2">"statistics"</span><span class="p">,</span> <span class="n">dataset</span><span class="o">=</span><span class="n">dataset</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">,</span> <span class="n">split</span><span class="o">=</span><span class="n">split</span><span class="p">)</span>
-</span><span id="line-145">    <span class="k">return</span> <span class="n">_get_json</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">token</span><span class="o">=</span><span class="n">token</span><span class="p">)</span></div>
-
-</span><span id="line-146">
-</span><span id="line-147">
-<div class="viewcode-block" id="size">
-<a class="viewcode-back" href="../../_autosummary/hfdol.viewer.html#hfdol.viewer.size">[docs]</a>
-</span><span id="line-148"><span class="k">def</span><span class="w"> </span><span class="nf">size</span><span class="p">(</span><span class="n">dataset</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">token</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span id="line-149"><span class="w">    </span><span class="sd">"""Row counts and byte sizes, per dataset, config and split."""</span>
-</span><span id="line-150">    <span class="k">return</span> <span class="n">_get_json</span><span class="p">(</span><span class="n">_viewer_url</span><span class="p">(</span><span class="s2">"size"</span><span class="p">,</span> <span class="n">dataset</span><span class="o">=</span><span class="n">dataset</span><span class="p">),</span> <span class="n">token</span><span class="o">=</span><span class="n">token</span><span class="p">)</span></div>
+</span><span id="line-140"><span class="k">def</span><span class="w"> </span><span class="nf">statistics</span><span class="p">(</span>
+</span><span id="line-141">    <span class="n">dataset</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="line-142">    <span class="o">*</span><span class="p">,</span>
+</span><span id="line-143">    <span class="n">config</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-144">    <span class="n">split</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-145">    <span class="n">token</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-146"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span id="line-147"><span class="w">    </span><span class="sd">"""Per-column statistics of one split (nulls, min/max/mean, histograms, frequencies)."""</span>
+</span><span id="line-148">    <span class="n">config</span><span class="p">,</span> <span class="n">split</span> <span class="o">=</span> <span class="n">_resolve_split</span><span class="p">(</span><span class="n">dataset</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">split</span><span class="p">,</span> <span class="n">token</span><span class="p">)</span>
+</span><span id="line-149">    <span class="n">url</span> <span class="o">=</span> <span class="n">_viewer_url</span><span class="p">(</span><span class="s2">"statistics"</span><span class="p">,</span> <span class="n">dataset</span><span class="o">=</span><span class="n">dataset</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">,</span> <span class="n">split</span><span class="o">=</span><span class="n">split</span><span class="p">)</span>
+</span><span id="line-150">    <span class="k">return</span> <span class="n">_get_json</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">token</span><span class="o">=</span><span class="n">token</span><span class="p">)</span></div>
 
 </span><span id="line-151">
 </span><span id="line-152">
+<div class="viewcode-block" id="size">
+<a class="viewcode-back" href="../../_autosummary/hfdol.viewer.html#hfdol.viewer.size">[docs]</a>
+</span><span id="line-153"><span class="k">def</span><span class="w"> </span><span class="nf">size</span><span class="p">(</span><span class="n">dataset</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">token</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span id="line-154"><span class="w">    </span><span class="sd">"""Row counts and byte sizes, per dataset, config and split."""</span>
+</span><span id="line-155">    <span class="k">return</span> <span class="n">_get_json</span><span class="p">(</span><span class="n">_viewer_url</span><span class="p">(</span><span class="s2">"size"</span><span class="p">,</span> <span class="n">dataset</span><span class="o">=</span><span class="n">dataset</span><span class="p">),</span> <span class="n">token</span><span class="o">=</span><span class="n">token</span><span class="p">)</span></div>
+
+</span><span id="line-156">
+</span><span id="line-157">
 <div class="viewcode-block" id="parquet_files">
 <a class="viewcode-back" href="../../_autosummary/hfdol.viewer.html#hfdol.viewer.parquet_files">[docs]</a>
-</span><span id="line-153"><span class="k">def</span><span class="w"> </span><span class="nf">parquet_files</span><span class="p">(</span><span class="n">dataset</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">token</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
-</span><span id="line-154"><span class="w">    </span><span class="sd">"""The Parquet files the Hub converted the dataset to (URL, size, config, split).</span>
-</span><span id="line-155">
-</span><span id="line-156"><span class="sd">    Their URLs can be range-read (DuckDB over ``https://``) to peek before downloading.</span>
-</span><span id="line-157"><span class="sd">    """</span>
-</span><span id="line-158">    <span class="k">return</span> <span class="n">_get_json</span><span class="p">(</span><span class="n">_viewer_url</span><span class="p">(</span><span class="s2">"parquet"</span><span class="p">,</span> <span class="n">dataset</span><span class="o">=</span><span class="n">dataset</span><span class="p">),</span> <span class="n">token</span><span class="o">=</span><span class="n">token</span><span class="p">)[</span>
-</span><span id="line-159">        <span class="s2">"parquet_files"</span>
-</span><span id="line-160">    <span class="p">]</span></div>
+</span><span id="line-158"><span class="k">def</span><span class="w"> </span><span class="nf">parquet_files</span><span class="p">(</span><span class="n">dataset</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">token</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
+</span><span id="line-159"><span class="w">    </span><span class="sd">"""The Parquet files the Hub converted the dataset to (URL, size, config, split).</span>
+</span><span id="line-160">
+</span><span id="line-161"><span class="sd">    Their URLs can be range-read (DuckDB over ``https://``) to peek before downloading.</span>
+</span><span id="line-162"><span class="sd">    """</span>
+</span><span id="line-163">    <span class="k">return</span> <span class="n">_get_json</span><span class="p">(</span><span class="n">_viewer_url</span><span class="p">(</span><span class="s2">"parquet"</span><span class="p">,</span> <span class="n">dataset</span><span class="o">=</span><span class="n">dataset</span><span class="p">),</span> <span class="n">token</span><span class="o">=</span><span class="n">token</span><span class="p">)[</span>
+</span><span id="line-164">        <span class="s2">"parquet_files"</span>
+</span><span id="line-165">    <span class="p">]</span></div>
 
-</span><span id="line-161">
-</span><span id="line-162">
+</span><span id="line-166">
+</span><span id="line-167">
 <div class="viewcode-block" id="croissant">
 <a class="viewcode-back" href="../../_autosummary/hfdol.viewer.html#hfdol.viewer.croissant">[docs]</a>
-</span><span id="line-163"><span class="k">def</span><span class="w"> </span><span class="nf">croissant</span><span class="p">(</span><span class="n">dataset</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">token</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span id="line-164"><span class="w">    </span><span class="sd">"""The dataset's Croissant record (JSON-LD), as the Hub generates it."""</span>
-</span><span id="line-165">    <span class="k">return</span> <span class="n">_get_json</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">HUB_API_ROOT</span><span class="si">}</span><span class="s2">/datasets/</span><span class="si">{</span><span class="n">quote</span><span class="p">(</span><span class="n">dataset</span><span class="p">,</span><span class="w"> </span><span class="n">safe</span><span class="o">=</span><span class="s1">'/'</span><span class="p">)</span><span class="si">}</span><span class="s2">/croissant"</span><span class="p">,</span> <span class="n">token</span><span class="o">=</span><span class="n">token</span><span class="p">)</span></div>
+</span><span id="line-168"><span class="k">def</span><span class="w"> </span><span class="nf">croissant</span><span class="p">(</span><span class="n">dataset</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">token</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span id="line-169"><span class="w">    </span><span class="sd">"""The dataset's Croissant record (JSON-LD), as the Hub generates it."""</span>
+</span><span id="line-170">    <span class="k">return</span> <span class="n">_get_json</span><span class="p">(</span>
+</span><span id="line-171">        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">HUB_API_ROOT</span><span class="si">}</span><span class="s2">/datasets/</span><span class="si">{</span><span class="n">quote</span><span class="p">(</span><span class="n">dataset</span><span class="p">,</span><span class="w"> </span><span class="n">safe</span><span class="o">=</span><span class="s1">'/'</span><span class="p">)</span><span class="si">}</span><span class="s2">/croissant"</span><span class="p">,</span> <span class="n">token</span><span class="o">=</span><span class="n">token</span>
+</span><span id="line-172">    <span class="p">)</span></div>
 
 </span></code></pre></div>
     </div></div>
@@ -375,7 +382,7 @@
 </footer>
     </div>
     
-    <script src="../../_static/documentation_options.js?v=b3d22ae5"></script>
+    <script src="../../_static/documentation_options.js?v=842aa08f"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>

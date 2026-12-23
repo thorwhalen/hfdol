@@ -1,36 +1,36 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-03T10:30:41Z",
+  "built_at": "2026-12-23T15:42:45Z",
   "package": {
     "name": "hfdol",
-    "version": "0.1.21",
+    "version": "0.1.22",
     "display_name": "hfdol",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "c5ca0150b8b2781420cf5c3a050b1346389df7b4",
-    "short_commit": "c5ca015",
+    "commit": "6ad0cb974a1d05546935c4ad7ade2dec1880a2f2",
+    "short_commit": "6ad0cb9",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/hfdol",
-    "commit_url": "https://github.com/thorwhalen/hfdol/commit/c5ca0150b8b2781420cf5c3a050b1346389df7b4",
+    "commit_url": "https://github.com/thorwhalen/hfdol/commit/6ad0cb974a1d05546935c4ad7ade2dec1880a2f2",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/hfdol",
-    "sha": "c5ca0150b8b2781420cf5c3a050b1346389df7b4",
+    "sha": "6ad0cb974a1d05546935c4ad7ade2dec1880a2f2",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "47086506360",
-    "run_url": "https://github.com/thorwhalen/hfdol/actions/runs/47086506360",
+    "run_id": "51371698909",
+    "run_url": "https://github.com/thorwhalen/hfdol/actions/runs/51371698909",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.25",
+    "epythet": "0.2.28",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -60,16 +60,16 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.1.22",
+    "latest": "0.1.23",
     "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/hfdol && cd hfdol\ngit checkout c5ca0150b8b2781420cf5c3a050b1346389df7b4\npip install \"epythet==0.2.25\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/hfdol && cd hfdol\ngit checkout 6ad0cb974a1d05546935c4ad7ade2dec1880a2f2\npip install \"epythet==0.2.28\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": false,
     "notes": [
-      "The documented version (0.1.21) is behind the latest release on PyPI (0.1.22): `pip install hfdol` gives newer code than these docs describe."
+      "The documented version (0.1.22) is behind the latest release on PyPI (0.1.23): `pip install hfdol` gives newer code than these docs describe."
     ]
   }
 }

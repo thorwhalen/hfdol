@@ -385,342 +385,357 @@
 
 </span><span id="line-208">
 </span><span id="line-209">
+</span><span id="line-210"><span class="c1"># Space runtime stages (huggingface_hub.SpaceStage) at which waiting ends; any</span>
+</span><span id="line-211"><span class="c1"># other stage (BUILDING, RUNNING_BUILDING, APP_STARTING...) is on its way</span>
+</span><span id="line-212"><span class="n">_SUCCEEDED_STAGES</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">({</span><span class="s2">"RUNNING"</span><span class="p">})</span>
+</span><span id="line-213"><span class="n">_FAILED_STAGES</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span>
+</span><span id="line-214">    <span class="p">{</span>
+</span><span id="line-215">        <span class="s2">"BUILD_ERROR"</span><span class="p">,</span>
+</span><span id="line-216">        <span class="s2">"RUNTIME_ERROR"</span><span class="p">,</span>
+</span><span id="line-217">        <span class="s2">"CONFIG_ERROR"</span><span class="p">,</span>
+</span><span id="line-218">        <span class="s2">"NO_APP_FILE"</span><span class="p">,</span>
+</span><span id="line-219">        <span class="s2">"PAUSED"</span><span class="p">,</span>
+</span><span id="line-220">        <span class="s2">"STOPPED"</span><span class="p">,</span>
+</span><span id="line-221">    <span class="p">}</span>
+</span><span id="line-222"><span class="p">)</span>
+</span><span id="line-223">
+</span><span id="line-224">
 <div class="viewcode-block" id="BuildResult">
 <a class="viewcode-back" href="../../_autosummary/hfdol.deploy.html#hfdol.BuildResult">[docs]</a>
-</span><span id="line-210"><span class="nd">@dataclass</span>
-</span><span id="line-211"><span class="k">class</span><span class="w"> </span><span class="nc">BuildResult</span><span class="p">:</span>
-</span><span id="line-212"><span class="w">    </span><span class="sd">"""Outcome of waiting for a Space build."""</span>
-</span><span id="line-213">
-</span><span id="line-214">    <span class="n">final_stage</span><span class="p">:</span> <span class="nb">str</span>
-</span><span id="line-215">    <span class="n">elapsed_seconds</span><span class="p">:</span> <span class="nb">int</span>
-</span><span id="line-216">    <span class="n">timed_out</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
-</span><span id="line-217">    <span class="n">stages_seen</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
-</span><span id="line-218">
-</span><span id="line-219">    <span class="nd">@property</span>
-</span><span id="line-220">    <span class="k">def</span><span class="w"> </span><span class="nf">succeeded</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-</span><span id="line-221">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">final_stage</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"RUNNING"</span><span class="p">,</span> <span class="s2">"RUNNING_BUILDING"</span><span class="p">)</span></div>
+</span><span id="line-225"><span class="nd">@dataclass</span>
+</span><span id="line-226"><span class="k">class</span><span class="w"> </span><span class="nc">BuildResult</span><span class="p">:</span>
+</span><span id="line-227"><span class="w">    </span><span class="sd">"""Outcome of waiting for a Space build."""</span>
+</span><span id="line-228">
+</span><span id="line-229">    <span class="n">final_stage</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="line-230">    <span class="n">elapsed_seconds</span><span class="p">:</span> <span class="nb">int</span>
+</span><span id="line-231">    <span class="n">timed_out</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+</span><span id="line-232">    <span class="n">stages_seen</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
+</span><span id="line-233">
+</span><span id="line-234">    <span class="nd">@property</span>
+</span><span id="line-235">    <span class="k">def</span><span class="w"> </span><span class="nf">succeeded</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span id="line-236">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">final_stage</span> <span class="ow">in</span> <span class="n">_SUCCEEDED_STAGES</span></div>
 
-</span><span id="line-222">
-</span><span id="line-223">
+</span><span id="line-237">
+</span><span id="line-238">
 <div class="viewcode-block" id="wait_for_build">
 <a class="viewcode-back" href="../../_autosummary/hfdol.deploy.html#hfdol.wait_for_build">[docs]</a>
-</span><span id="line-224"><span class="k">def</span><span class="w"> </span><span class="nf">wait_for_build</span><span class="p">(</span>
-</span><span id="line-225">    <span class="n">repo_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span id="line-226">    <span class="o">*</span><span class="p">,</span>
-</span><span id="line-227">    <span class="n">token</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-228">    <span class="n">timeout</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DFLT_BUILD_TIMEOUT</span><span class="p">,</span>
-</span><span id="line-229">    <span class="n">poll_interval</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DFLT_POLL_INTERVAL</span><span class="p">,</span>
-</span><span id="line-230">    <span class="n">on_stage_change</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="kc">None</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-231"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BuildResult</span><span class="p">:</span>
-</span><span id="line-232"><span class="w">    </span><span class="sd">"""Poll Space status until it lands in a terminal state or times out.</span>
-</span><span id="line-233">
-</span><span id="line-234"><span class="sd">    Terminal states: ``RUNNING``, ``RUNNING_BUILDING`` (success); ``BUILD_ERROR``,</span>
-</span><span id="line-235"><span class="sd">    ``RUNTIME_ERROR`` (failure). Times out after ``timeout`` seconds.</span>
-</span><span id="line-236">
-</span><span id="line-237"><span class="sd">    :param repo_id: ``owner/space-name``.</span>
-</span><span id="line-238"><span class="sd">    :param token: Write token (read access also fine); defaults to env.</span>
-</span><span id="line-239"><span class="sd">    :param timeout: Max seconds to wait.</span>
-</span><span id="line-240"><span class="sd">    :param poll_interval: Seconds between polls.</span>
-</span><span id="line-241"><span class="sd">    :param on_stage_change: Callback ``(stage, elapsed_seconds) -&gt; None``</span>
-</span><span id="line-242"><span class="sd">        invoked each time the stage transitions. Default prints to stdout.</span>
-</span><span id="line-243"><span class="sd">    :returns: :class:`BuildResult`.</span>
-</span><span id="line-244"><span class="sd">    """</span>
-</span><span id="line-245">    <span class="kn">from</span><span class="w"> </span><span class="nn">huggingface_hub</span><span class="w"> </span><span class="kn">import</span> <span class="n">HfApi</span>
-</span><span id="line-246">
-</span><span id="line-247">    <span class="n">api</span> <span class="o">=</span> <span class="n">HfApi</span><span class="p">(</span><span class="n">token</span><span class="o">=</span><span class="n">_resolve_token</span><span class="p">(</span><span class="n">token</span><span class="p">))</span>
+</span><span id="line-239"><span class="k">def</span><span class="w"> </span><span class="nf">wait_for_build</span><span class="p">(</span>
+</span><span id="line-240">    <span class="n">repo_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="line-241">    <span class="o">*</span><span class="p">,</span>
+</span><span id="line-242">    <span class="n">token</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-243">    <span class="n">timeout</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DFLT_BUILD_TIMEOUT</span><span class="p">,</span>
+</span><span id="line-244">    <span class="n">poll_interval</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DFLT_POLL_INTERVAL</span><span class="p">,</span>
+</span><span id="line-245">    <span class="n">on_stage_change</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="kc">None</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-246"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BuildResult</span><span class="p">:</span>
+</span><span id="line-247"><span class="w">    </span><span class="sd">"""Poll Space status until it lands in a terminal state or times out.</span>
 </span><span id="line-248">
-</span><span id="line-249">    <span class="k">if</span> <span class="n">on_stage_change</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-250">        <span class="n">on_stage_change</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">stage</span><span class="p">,</span> <span class="n">elapsed</span><span class="p">:</span> <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  t=</span><span class="si">{</span><span class="n">elapsed</span><span class="si">}</span><span class="s2">s stage=</span><span class="si">{</span><span class="n">stage</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</span><span id="line-251">
-</span><span id="line-252">    <span class="n">deadline</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">+</span> <span class="n">timeout</span>
-</span><span id="line-253">    <span class="n">last</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span id="line-254">    <span class="n">seen</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
-</span><span id="line-255">    <span class="n">started</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
-</span><span id="line-256">
-</span><span id="line-257">    <span class="k">while</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">deadline</span><span class="p">:</span>
-</span><span id="line-258">        <span class="n">info</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">space_info</span><span class="p">(</span><span class="n">repo_id</span><span class="p">)</span>
-</span><span id="line-259">        <span class="n">stage</span> <span class="o">=</span> <span class="n">info</span><span class="o">.</span><span class="n">runtime</span><span class="o">.</span><span class="n">stage</span>
-</span><span id="line-260">        <span class="k">if</span> <span class="n">stage</span> <span class="o">!=</span> <span class="n">last</span><span class="p">:</span>
-</span><span id="line-261">            <span class="n">elapsed</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">started</span><span class="p">)</span>
-</span><span id="line-262">            <span class="n">on_stage_change</span><span class="p">(</span><span class="n">stage</span><span class="p">,</span> <span class="n">elapsed</span><span class="p">)</span>
-</span><span id="line-263">            <span class="n">seen</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">stage</span><span class="p">)</span>
-</span><span id="line-264">            <span class="n">last</span> <span class="o">=</span> <span class="n">stage</span>
-</span><span id="line-265">        <span class="k">if</span> <span class="n">stage</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"RUNNING"</span><span class="p">,</span> <span class="s2">"RUNNING_BUILDING"</span><span class="p">):</span>
-</span><span id="line-266">            <span class="k">return</span> <span class="n">BuildResult</span><span class="p">(</span><span class="n">stage</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">started</span><span class="p">),</span> <span class="kc">False</span><span class="p">,</span> <span class="n">seen</span><span class="p">)</span>
-</span><span id="line-267">        <span class="k">if</span> <span class="n">stage</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"BUILD_ERROR"</span><span class="p">,</span> <span class="s2">"RUNTIME_ERROR"</span><span class="p">):</span>
-</span><span id="line-268">            <span class="k">return</span> <span class="n">BuildResult</span><span class="p">(</span><span class="n">stage</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">started</span><span class="p">),</span> <span class="kc">False</span><span class="p">,</span> <span class="n">seen</span><span class="p">)</span>
-</span><span id="line-269">        <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="n">poll_interval</span><span class="p">)</span>
-</span><span id="line-270">
-</span><span id="line-271">    <span class="k">return</span> <span class="n">BuildResult</span><span class="p">(</span><span class="n">last</span> <span class="ow">or</span> <span class="s2">"UNKNOWN"</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">started</span><span class="p">),</span> <span class="kc">True</span><span class="p">,</span> <span class="n">seen</span><span class="p">)</span></div>
-
-</span><span id="line-272">
+</span><span id="line-249"><span class="sd">    Terminal states: ``RUNNING`` (success); ``BUILD_ERROR``, ``RUNTIME_ERROR``,</span>
+</span><span id="line-250"><span class="sd">    ``CONFIG_ERROR``, ``NO_APP_FILE``, ``PAUSED``, ``STOPPED`` (failure). Any other</span>
+</span><span id="line-251"><span class="sd">    stage, ``RUNNING_BUILDING`` included, keeps it polling. Times out after</span>
+</span><span id="line-252"><span class="sd">    ``timeout`` seconds.</span>
+</span><span id="line-253">
+</span><span id="line-254"><span class="sd">    :param repo_id: ``owner/space-name``.</span>
+</span><span id="line-255"><span class="sd">    :param token: Write token (read access also fine); defaults to env.</span>
+</span><span id="line-256"><span class="sd">    :param timeout: Max seconds to wait.</span>
+</span><span id="line-257"><span class="sd">    :param poll_interval: Seconds between polls.</span>
+</span><span id="line-258"><span class="sd">    :param on_stage_change: Callback ``(stage, elapsed_seconds) -&gt; None``</span>
+</span><span id="line-259"><span class="sd">        invoked each time the stage transitions. Default prints to stdout.</span>
+</span><span id="line-260"><span class="sd">    :returns: :class:`BuildResult`.</span>
+</span><span id="line-261"><span class="sd">    """</span>
+</span><span id="line-262">    <span class="kn">from</span><span class="w"> </span><span class="nn">huggingface_hub</span><span class="w"> </span><span class="kn">import</span> <span class="n">HfApi</span>
+</span><span id="line-263">
+</span><span id="line-264">    <span class="n">api</span> <span class="o">=</span> <span class="n">HfApi</span><span class="p">(</span><span class="n">token</span><span class="o">=</span><span class="n">_resolve_token</span><span class="p">(</span><span class="n">token</span><span class="p">))</span>
+</span><span id="line-265">
+</span><span id="line-266">    <span class="k">if</span> <span class="n">on_stage_change</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-267">        <span class="n">on_stage_change</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">stage</span><span class="p">,</span> <span class="n">elapsed</span><span class="p">:</span> <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  t=</span><span class="si">{</span><span class="n">elapsed</span><span class="si">}</span><span class="s2">s stage=</span><span class="si">{</span><span class="n">stage</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="line-268">
+</span><span id="line-269">    <span class="n">deadline</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">+</span> <span class="n">timeout</span>
+</span><span id="line-270">    <span class="n">last</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span id="line-271">    <span class="n">seen</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span id="line-272">    <span class="n">started</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
 </span><span id="line-273">
-</span><span id="line-274"><span class="c1"># ---------------------------------------------------------------------------</span>
-</span><span id="line-275"><span class="c1"># Composed workflow</span>
-</span><span id="line-276"><span class="c1"># ---------------------------------------------------------------------------</span>
-</span><span id="line-277">
-</span><span id="line-278">
+</span><span id="line-274">    <span class="k">while</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">deadline</span><span class="p">:</span>
+</span><span id="line-275">        <span class="n">info</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">space_info</span><span class="p">(</span><span class="n">repo_id</span><span class="p">)</span>
+</span><span id="line-276">        <span class="n">stage</span> <span class="o">=</span> <span class="n">info</span><span class="o">.</span><span class="n">runtime</span><span class="o">.</span><span class="n">stage</span>
+</span><span id="line-277">        <span class="k">if</span> <span class="n">stage</span> <span class="o">!=</span> <span class="n">last</span><span class="p">:</span>
+</span><span id="line-278">            <span class="n">elapsed</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">started</span><span class="p">)</span>
+</span><span id="line-279">            <span class="n">on_stage_change</span><span class="p">(</span><span class="n">stage</span><span class="p">,</span> <span class="n">elapsed</span><span class="p">)</span>
+</span><span id="line-280">            <span class="n">seen</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">stage</span><span class="p">)</span>
+</span><span id="line-281">            <span class="n">last</span> <span class="o">=</span> <span class="n">stage</span>
+</span><span id="line-282">        <span class="k">if</span> <span class="n">stage</span> <span class="ow">in</span> <span class="n">_SUCCEEDED_STAGES</span> <span class="ow">or</span> <span class="n">stage</span> <span class="ow">in</span> <span class="n">_FAILED_STAGES</span><span class="p">:</span>
+</span><span id="line-283">            <span class="k">return</span> <span class="n">BuildResult</span><span class="p">(</span><span class="n">stage</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">started</span><span class="p">),</span> <span class="kc">False</span><span class="p">,</span> <span class="n">seen</span><span class="p">)</span>
+</span><span id="line-284">        <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="n">poll_interval</span><span class="p">)</span>
+</span><span id="line-285">
+</span><span id="line-286">    <span class="k">return</span> <span class="n">BuildResult</span><span class="p">(</span><span class="n">last</span> <span class="ow">or</span> <span class="s2">"UNKNOWN"</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">started</span><span class="p">),</span> <span class="kc">True</span><span class="p">,</span> <span class="n">seen</span><span class="p">)</span></div>
+
+</span><span id="line-287">
+</span><span id="line-288">
+</span><span id="line-289"><span class="c1"># ---------------------------------------------------------------------------</span>
+</span><span id="line-290"><span class="c1"># Composed workflow</span>
+</span><span id="line-291"><span class="c1"># ---------------------------------------------------------------------------</span>
+</span><span id="line-292">
+</span><span id="line-293">
 <div class="viewcode-block" id="deploy_webapp">
 <a class="viewcode-back" href="../../_autosummary/hfdol.deploy.html#hfdol.deploy_webapp">[docs]</a>
-</span><span id="line-279"><span class="k">def</span><span class="w"> </span><span class="nf">deploy_webapp</span><span class="p">(</span>
-</span><span id="line-280">    <span class="n">repo_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span id="line-281">    <span class="n">source_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">,</span>
-</span><span id="line-282">    <span class="o">*</span><span class="p">,</span>
-</span><span id="line-283">    <span class="n">sdk</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"docker"</span><span class="p">,</span>
-</span><span id="line-284">    <span class="n">private</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span id="line-285">    <span class="n">token</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-286">    <span class="n">message</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"Deploy webapp"</span><span class="p">,</span>
-</span><span id="line-287">    <span class="n">ignore_patterns</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">DFLT_IGNORE_PATTERNS</span><span class="p">,</span>
-</span><span id="line-288">    <span class="n">delete_patterns</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-289">    <span class="n">rebuild</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-</span><span id="line-290">    <span class="n">wait</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-</span><span id="line-291">    <span class="n">timeout</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DFLT_BUILD_TIMEOUT</span><span class="p">,</span>
-</span><span id="line-292"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">BuildResult</span><span class="p">]:</span>
-</span><span id="line-293"><span class="w">    </span><span class="sd">"""End-to-end: create-if-missing → upload → factory reboot → wait for build.</span>
-</span><span id="line-294">
-</span><span id="line-295"><span class="sd">    The most common deploy entry point. ``source_dir`` should contain</span>
-</span><span id="line-296"><span class="sd">    everything that goes on the Space repo: ``Dockerfile``, ``README.md``</span>
-</span><span id="line-297"><span class="sd">    (with HF YAML frontmatter), and your app source (e.g., ``webapp/api/``,</span>
-</span><span id="line-298"><span class="sd">    ``webapp/ui/dist/``).</span>
-</span><span id="line-299">
-</span><span id="line-300"><span class="sd">    :param repo_id: ``owner/space-name``.</span>
-</span><span id="line-301"><span class="sd">    :param source_dir: Local staging directory.</span>
-</span><span id="line-302"><span class="sd">    :param sdk: Space SDK (only matters on first creation).</span>
-</span><span id="line-303"><span class="sd">    :param private: Create as private (only matters on first creation).</span>
-</span><span id="line-304"><span class="sd">    :param token: Write token; defaults to :func:`ensure_write_token`.</span>
-</span><span id="line-305"><span class="sd">    :param message: Commit message.</span>
-</span><span id="line-306"><span class="sd">    :param ignore_patterns: Glob patterns to skip during upload.</span>
-</span><span id="line-307"><span class="sd">    :param delete_patterns: Glob patterns to delete from the Space before</span>
-</span><span id="line-308"><span class="sd">        uploading (e.g., to clear stale build artifacts).</span>
-</span><span id="line-309"><span class="sd">    :param rebuild: If True (default), trigger a factory reboot after upload.</span>
-</span><span id="line-310"><span class="sd">        Set False to skip — useful when only README/metadata changed.</span>
-</span><span id="line-311"><span class="sd">    :param wait: If True (default), poll until the build settles.</span>
-</span><span id="line-312"><span class="sd">    :param timeout: Max seconds to wait for the build.</span>
-</span><span id="line-313"><span class="sd">    :returns: :class:`BuildResult` if ``wait=True``, else ``None``.</span>
-</span><span id="line-314"><span class="sd">    """</span>
-</span><span id="line-315">    <span class="n">tok</span> <span class="o">=</span> <span class="n">_resolve_token</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
-</span><span id="line-316">    <span class="n">create_or_update_space</span><span class="p">(</span><span class="n">repo_id</span><span class="p">,</span> <span class="n">sdk</span><span class="o">=</span><span class="n">sdk</span><span class="p">,</span> <span class="n">private</span><span class="o">=</span><span class="n">private</span><span class="p">,</span> <span class="n">token</span><span class="o">=</span><span class="n">tok</span><span class="p">)</span>
-</span><span id="line-317">    <span class="n">upload_app_dir</span><span class="p">(</span>
-</span><span id="line-318">        <span class="n">repo_id</span><span class="p">,</span>
-</span><span id="line-319">        <span class="n">source_dir</span><span class="p">,</span>
-</span><span id="line-320">        <span class="n">message</span><span class="o">=</span><span class="n">message</span><span class="p">,</span>
-</span><span id="line-321">        <span class="n">token</span><span class="o">=</span><span class="n">tok</span><span class="p">,</span>
-</span><span id="line-322">        <span class="n">ignore_patterns</span><span class="o">=</span><span class="n">ignore_patterns</span><span class="p">,</span>
-</span><span id="line-323">        <span class="n">delete_patterns</span><span class="o">=</span><span class="n">delete_patterns</span><span class="p">,</span>
-</span><span id="line-324">    <span class="p">)</span>
-</span><span id="line-325">    <span class="k">if</span> <span class="ow">not</span> <span class="n">rebuild</span><span class="p">:</span>
-</span><span id="line-326">        <span class="k">return</span> <span class="kc">None</span>
-</span><span id="line-327">    <span class="n">factory_reboot</span><span class="p">(</span><span class="n">repo_id</span><span class="p">,</span> <span class="n">token</span><span class="o">=</span><span class="n">tok</span><span class="p">)</span>
-</span><span id="line-328">    <span class="k">if</span> <span class="ow">not</span> <span class="n">wait</span><span class="p">:</span>
-</span><span id="line-329">        <span class="k">return</span> <span class="kc">None</span>
-</span><span id="line-330">    <span class="n">result</span> <span class="o">=</span> <span class="n">wait_for_build</span><span class="p">(</span><span class="n">repo_id</span><span class="p">,</span> <span class="n">token</span><span class="o">=</span><span class="n">tok</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">)</span>
-</span><span id="line-331">    <span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">succeeded</span><span class="p">:</span>
-</span><span id="line-332">        <span class="n">space_url</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"https://</span><span class="si">{</span><span class="n">repo_id</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">'/'</span><span class="p">,</span><span class="w"> </span><span class="s1">'-'</span><span class="p">)</span><span class="si">}</span><span class="s2">.hf.space/"</span>
-</span><span id="line-333">        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Space is live: </span><span class="si">{</span><span class="n">space_url</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</span><span id="line-334">    <span class="k">elif</span> <span class="n">result</span><span class="o">.</span><span class="n">timed_out</span><span class="p">:</span>
-</span><span id="line-335">        <span class="nb">print</span><span class="p">(</span>
-</span><span id="line-336">            <span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Timeout after </span><span class="si">{</span><span class="n">result</span><span class="o">.</span><span class="n">elapsed_seconds</span><span class="si">}</span><span class="s2">s (still </span><span class="si">{</span><span class="n">result</span><span class="o">.</span><span class="n">final_stage</span><span class="si">}</span><span class="s2">)."</span>
-</span><span id="line-337">        <span class="p">)</span>
-</span><span id="line-338">    <span class="k">else</span><span class="p">:</span>
-</span><span id="line-339">        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Build failed: stage=</span><span class="si">{</span><span class="n">result</span><span class="o">.</span><span class="n">final_stage</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</span><span id="line-340">        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Logs: https://huggingface.co/spaces/</span><span class="si">{</span><span class="n">repo_id</span><span class="si">}</span><span class="s2">/logs"</span><span class="p">)</span>
-</span><span id="line-341">    <span class="k">return</span> <span class="n">result</span></div>
+</span><span id="line-294"><span class="k">def</span><span class="w"> </span><span class="nf">deploy_webapp</span><span class="p">(</span>
+</span><span id="line-295">    <span class="n">repo_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="line-296">    <span class="n">source_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">,</span>
+</span><span id="line-297">    <span class="o">*</span><span class="p">,</span>
+</span><span id="line-298">    <span class="n">sdk</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"docker"</span><span class="p">,</span>
+</span><span id="line-299">    <span class="n">private</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span id="line-300">    <span class="n">token</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-301">    <span class="n">message</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"Deploy webapp"</span><span class="p">,</span>
+</span><span id="line-302">    <span class="n">ignore_patterns</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">DFLT_IGNORE_PATTERNS</span><span class="p">,</span>
+</span><span id="line-303">    <span class="n">delete_patterns</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-304">    <span class="n">rebuild</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+</span><span id="line-305">    <span class="n">wait</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+</span><span id="line-306">    <span class="n">timeout</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DFLT_BUILD_TIMEOUT</span><span class="p">,</span>
+</span><span id="line-307"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">BuildResult</span><span class="p">]:</span>
+</span><span id="line-308"><span class="w">    </span><span class="sd">"""End-to-end: create-if-missing → upload → factory reboot → wait for build.</span>
+</span><span id="line-309">
+</span><span id="line-310"><span class="sd">    The most common deploy entry point. ``source_dir`` should contain</span>
+</span><span id="line-311"><span class="sd">    everything that goes on the Space repo: ``Dockerfile``, ``README.md``</span>
+</span><span id="line-312"><span class="sd">    (with HF YAML frontmatter), and your app source (e.g., ``webapp/api/``,</span>
+</span><span id="line-313"><span class="sd">    ``webapp/ui/dist/``).</span>
+</span><span id="line-314">
+</span><span id="line-315"><span class="sd">    :param repo_id: ``owner/space-name``.</span>
+</span><span id="line-316"><span class="sd">    :param source_dir: Local staging directory.</span>
+</span><span id="line-317"><span class="sd">    :param sdk: Space SDK (only matters on first creation).</span>
+</span><span id="line-318"><span class="sd">    :param private: Create as private (only matters on first creation).</span>
+</span><span id="line-319"><span class="sd">    :param token: Write token; defaults to :func:`ensure_write_token`.</span>
+</span><span id="line-320"><span class="sd">    :param message: Commit message.</span>
+</span><span id="line-321"><span class="sd">    :param ignore_patterns: Glob patterns to skip during upload.</span>
+</span><span id="line-322"><span class="sd">    :param delete_patterns: Glob patterns to delete from the Space before</span>
+</span><span id="line-323"><span class="sd">        uploading (e.g., to clear stale build artifacts).</span>
+</span><span id="line-324"><span class="sd">    :param rebuild: If True (default), trigger a factory reboot after upload.</span>
+</span><span id="line-325"><span class="sd">        Set False to skip — useful when only README/metadata changed.</span>
+</span><span id="line-326"><span class="sd">    :param wait: If True (default), poll until the build settles.</span>
+</span><span id="line-327"><span class="sd">    :param timeout: Max seconds to wait for the build.</span>
+</span><span id="line-328"><span class="sd">    :returns: :class:`BuildResult` if ``wait=True``, else ``None``.</span>
+</span><span id="line-329"><span class="sd">    """</span>
+</span><span id="line-330">    <span class="n">tok</span> <span class="o">=</span> <span class="n">_resolve_token</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
+</span><span id="line-331">    <span class="n">create_or_update_space</span><span class="p">(</span><span class="n">repo_id</span><span class="p">,</span> <span class="n">sdk</span><span class="o">=</span><span class="n">sdk</span><span class="p">,</span> <span class="n">private</span><span class="o">=</span><span class="n">private</span><span class="p">,</span> <span class="n">token</span><span class="o">=</span><span class="n">tok</span><span class="p">)</span>
+</span><span id="line-332">    <span class="n">upload_app_dir</span><span class="p">(</span>
+</span><span id="line-333">        <span class="n">repo_id</span><span class="p">,</span>
+</span><span id="line-334">        <span class="n">source_dir</span><span class="p">,</span>
+</span><span id="line-335">        <span class="n">message</span><span class="o">=</span><span class="n">message</span><span class="p">,</span>
+</span><span id="line-336">        <span class="n">token</span><span class="o">=</span><span class="n">tok</span><span class="p">,</span>
+</span><span id="line-337">        <span class="n">ignore_patterns</span><span class="o">=</span><span class="n">ignore_patterns</span><span class="p">,</span>
+</span><span id="line-338">        <span class="n">delete_patterns</span><span class="o">=</span><span class="n">delete_patterns</span><span class="p">,</span>
+</span><span id="line-339">    <span class="p">)</span>
+</span><span id="line-340">    <span class="k">if</span> <span class="ow">not</span> <span class="n">rebuild</span><span class="p">:</span>
+</span><span id="line-341">        <span class="k">return</span> <span class="kc">None</span>
+</span><span id="line-342">    <span class="n">factory_reboot</span><span class="p">(</span><span class="n">repo_id</span><span class="p">,</span> <span class="n">token</span><span class="o">=</span><span class="n">tok</span><span class="p">)</span>
+</span><span id="line-343">    <span class="k">if</span> <span class="ow">not</span> <span class="n">wait</span><span class="p">:</span>
+</span><span id="line-344">        <span class="k">return</span> <span class="kc">None</span>
+</span><span id="line-345">    <span class="n">result</span> <span class="o">=</span> <span class="n">wait_for_build</span><span class="p">(</span><span class="n">repo_id</span><span class="p">,</span> <span class="n">token</span><span class="o">=</span><span class="n">tok</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">)</span>
+</span><span id="line-346">    <span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">succeeded</span><span class="p">:</span>
+</span><span id="line-347">        <span class="n">space_url</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"https://</span><span class="si">{</span><span class="n">repo_id</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">'/'</span><span class="p">,</span><span class="w"> </span><span class="s1">'-'</span><span class="p">)</span><span class="si">}</span><span class="s2">.hf.space/"</span>
+</span><span id="line-348">        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Space is live: </span><span class="si">{</span><span class="n">space_url</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="line-349">    <span class="k">elif</span> <span class="n">result</span><span class="o">.</span><span class="n">timed_out</span><span class="p">:</span>
+</span><span id="line-350">        <span class="nb">print</span><span class="p">(</span>
+</span><span id="line-351">            <span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Timeout after </span><span class="si">{</span><span class="n">result</span><span class="o">.</span><span class="n">elapsed_seconds</span><span class="si">}</span><span class="s2">s (still </span><span class="si">{</span><span class="n">result</span><span class="o">.</span><span class="n">final_stage</span><span class="si">}</span><span class="s2">)."</span>
+</span><span id="line-352">        <span class="p">)</span>
+</span><span id="line-353">    <span class="k">else</span><span class="p">:</span>
+</span><span id="line-354">        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Build failed: stage=</span><span class="si">{</span><span class="n">result</span><span class="o">.</span><span class="n">final_stage</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="line-355">        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Logs: https://huggingface.co/spaces/</span><span class="si">{</span><span class="n">repo_id</span><span class="si">}</span><span class="s2">/logs"</span><span class="p">)</span>
+</span><span id="line-356">    <span class="k">return</span> <span class="n">result</span></div>
 
-</span><span id="line-342">
-</span><span id="line-343">
-</span><span id="line-344"><span class="c1"># ---------------------------------------------------------------------------</span>
-</span><span id="line-345"><span class="c1"># Dockerfile templates</span>
-</span><span id="line-346"><span class="c1"># ---------------------------------------------------------------------------</span>
-</span><span id="line-347">
-</span><span id="line-348">
+</span><span id="line-357">
+</span><span id="line-358">
+</span><span id="line-359"><span class="c1"># ---------------------------------------------------------------------------</span>
+</span><span id="line-360"><span class="c1"># Dockerfile templates</span>
+</span><span id="line-361"><span class="c1"># ---------------------------------------------------------------------------</span>
+</span><span id="line-362">
+</span><span id="line-363">
 <div class="viewcode-block" id="render_pypi_webapp_dockerfile">
 <a class="viewcode-back" href="../../_autosummary/hfdol.deploy.html#hfdol.render_pypi_webapp_dockerfile">[docs]</a>
-</span><span id="line-349"><span class="k">def</span><span class="w"> </span><span class="nf">render_pypi_webapp_dockerfile</span><span class="p">(</span>
-</span><span id="line-350">    <span class="n">package</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span id="line-351">    <span class="o">*</span><span class="p">,</span>
-</span><span id="line-352">    <span class="n">extras</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"web"</span><span class="p">,</span>
-</span><span id="line-353">    <span class="n">version_spec</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
-</span><span id="line-354">    <span class="n">python_version</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"3.12"</span><span class="p">,</span>
-</span><span id="line-355">    <span class="n">api_module</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"webapp.api.main:app"</span><span class="p">,</span>
-</span><span id="line-356">    <span class="n">port</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DFLT_DOCKER_PORT</span><span class="p">,</span>
-</span><span id="line-357">    <span class="n">api_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"webapp/api"</span><span class="p">,</span>
-</span><span id="line-358">    <span class="n">ui_dist_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"webapp/ui/dist"</span><span class="p">,</span>
-</span><span id="line-359">    <span class="n">extra_run_lines</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span>
-</span><span id="line-360"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="line-361"><span class="w">    </span><span class="sd">"""Render a Dockerfile for the canonical "PyPI package + FastAPI + React" pattern.</span>
-</span><span id="line-362">
-</span><span id="line-363"><span class="sd">    Assumes:</span>
-</span><span id="line-364"><span class="sd">    - Your Python package is on PyPI (with optional ``[extras]``).</span>
-</span><span id="line-365"><span class="sd">    - Your FastAPI app is in ``api_dir/`` (will be COPYed into the image).</span>
-</span><span id="line-366"><span class="sd">    - Your React UI is pre-built in ``ui_dist_dir/`` (will be COPYed in).</span>
-</span><span id="line-367">
-</span><span id="line-368"><span class="sd">    Why pre-build the UI locally instead of in the Dockerfile? Because</span>
-</span><span id="line-369"><span class="sd">    ``package-lock.json`` may have ``file:`` deps to a local monorepo that</span>
-</span><span id="line-370"><span class="sd">    doesn't exist on the build machine. Pre-building sidesteps the issue.</span>
-</span><span id="line-371">
-</span><span id="line-372"><span class="sd">    :param package: PyPI package name.</span>
-</span><span id="line-373"><span class="sd">    :param extras: Extras spec (without brackets), e.g. ``"web"`` →</span>
-</span><span id="line-374"><span class="sd">        ``package[web]``. Pass empty string to omit.</span>
-</span><span id="line-375"><span class="sd">    :param version_spec: PEP 440 version specifier, e.g. ``"~=0.1.1"``.</span>
-</span><span id="line-376"><span class="sd">        Empty string means "latest".</span>
-</span><span id="line-377"><span class="sd">    :param python_version: Python base image tag (``"3.12"`` → ``python:3.12-slim``).</span>
-</span><span id="line-378"><span class="sd">    :param api_module: ``module.path:app_attr`` for uvicorn.</span>
-</span><span id="line-379"><span class="sd">    :param port: Port to expose (HF Spaces uses 7860 for Docker SDK).</span>
-</span><span id="line-380"><span class="sd">    :param api_dir: Local path of the FastAPI source, relative to the Space repo root.</span>
-</span><span id="line-381"><span class="sd">    :param ui_dist_dir: Local path of the pre-built React dist, relative to the Space repo root.</span>
-</span><span id="line-382"><span class="sd">    :param extra_run_lines: Additional ``RUN`` lines to insert (e.g., to</span>
-</span><span id="line-383"><span class="sd">        pre-cache datasets so cold start is sub-second).</span>
-</span><span id="line-384"><span class="sd">    :returns: The Dockerfile contents as a string.</span>
-</span><span id="line-385"><span class="sd">    """</span>
-</span><span id="line-386">    <span class="n">extras_spec</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"[</span><span class="si">{</span><span class="n">extras</span><span class="si">}</span><span class="s2">]"</span> <span class="k">if</span> <span class="n">extras</span> <span class="k">else</span> <span class="s2">""</span>
-</span><span id="line-387">    <span class="n">pip_target</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">package</span><span class="si">}{</span><span class="n">extras_spec</span><span class="si">}{</span><span class="n">version_spec</span><span class="si">}</span><span class="s2">"</span>
-</span><span id="line-388">    <span class="n">extras_block</span> <span class="o">=</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"RUN </span><span class="si">{</span><span class="n">line</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">extra_run_lines</span><span class="p">)</span>
-</span><span id="line-389">    <span class="n">extras_block</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="si">{</span><span class="n">extras_block</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span> <span class="k">if</span> <span class="n">extras_block</span> <span class="k">else</span> <span class="s2">""</span>
-</span><span id="line-390">
-</span><span id="line-391">    <span class="k">return</span> <span class="p">(</span>
-</span><span id="line-392">        <span class="sa">f</span><span class="s2">"FROM python:</span><span class="si">{</span><span class="n">python_version</span><span class="si">}</span><span class="s2">-slim</span><span class="se">\n</span><span class="s2">"</span>
-</span><span id="line-393">        <span class="sa">f</span><span class="s2">"WORKDIR /app</span><span class="se">\n</span><span class="s2">"</span>
-</span><span id="line-394">        <span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span>
-</span><span id="line-395">        <span class="sa">f</span><span class="s2">"# Install </span><span class="si">{</span><span class="n">package</span><span class="si">}</span><span class="s2"> from PyPI.</span><span class="se">\n</span><span class="s2">"</span>
-</span><span id="line-396">        <span class="sa">f</span><span class="s1">'RUN pip install --no-cache-dir "</span><span class="si">{</span><span class="n">pip_target</span><span class="si">}</span><span class="s1">"</span><span class="se">\n</span><span class="s1">'</span>
-</span><span id="line-397">        <span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span>
-</span><span id="line-398">        <span class="sa">f</span><span class="s2">"# FastAPI app source + prebuilt React UI.</span><span class="se">\n</span><span class="s2">"</span>
-</span><span id="line-399">        <span class="sa">f</span><span class="s2">"COPY </span><span class="si">{</span><span class="n">api_dir</span><span class="si">}</span><span class="s2">/ /app/</span><span class="si">{</span><span class="n">api_dir</span><span class="si">}</span><span class="s2">/</span><span class="se">\n</span><span class="s2">"</span>
-</span><span id="line-400">        <span class="sa">f</span><span class="s2">"COPY </span><span class="si">{</span><span class="n">ui_dist_dir</span><span class="si">}</span><span class="s2">/ /app/</span><span class="si">{</span><span class="n">ui_dist_dir</span><span class="si">}</span><span class="s2">/</span><span class="se">\n</span><span class="s2">"</span>
-</span><span id="line-401">        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">extras_block</span><span class="si">}</span><span class="s2">"</span>
-</span><span id="line-402">        <span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span>
-</span><span id="line-403">        <span class="sa">f</span><span class="s2">"EXPOSE </span><span class="si">{</span><span class="n">port</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
-</span><span id="line-404">        <span class="sa">f</span><span class="s1">'CMD ["uvicorn", "</span><span class="si">{</span><span class="n">api_module</span><span class="si">}</span><span class="s1">", "--host", "0.0.0.0", "--port", "</span><span class="si">{</span><span class="n">port</span><span class="si">}</span><span class="s1">"]</span><span class="se">\n</span><span class="s1">'</span>
-</span><span id="line-405">    <span class="p">)</span></div>
+</span><span id="line-364"><span class="k">def</span><span class="w"> </span><span class="nf">render_pypi_webapp_dockerfile</span><span class="p">(</span>
+</span><span id="line-365">    <span class="n">package</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="line-366">    <span class="o">*</span><span class="p">,</span>
+</span><span id="line-367">    <span class="n">extras</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"web"</span><span class="p">,</span>
+</span><span id="line-368">    <span class="n">version_spec</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
+</span><span id="line-369">    <span class="n">python_version</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"3.12"</span><span class="p">,</span>
+</span><span id="line-370">    <span class="n">api_module</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"webapp.api.main:app"</span><span class="p">,</span>
+</span><span id="line-371">    <span class="n">port</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DFLT_DOCKER_PORT</span><span class="p">,</span>
+</span><span id="line-372">    <span class="n">api_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"webapp/api"</span><span class="p">,</span>
+</span><span id="line-373">    <span class="n">ui_dist_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"webapp/ui/dist"</span><span class="p">,</span>
+</span><span id="line-374">    <span class="n">extra_run_lines</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span>
+</span><span id="line-375"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="line-376"><span class="w">    </span><span class="sd">"""Render a Dockerfile for the canonical "PyPI package + FastAPI + React" pattern.</span>
+</span><span id="line-377">
+</span><span id="line-378"><span class="sd">    Assumes:</span>
+</span><span id="line-379"><span class="sd">    - Your Python package is on PyPI (with optional ``[extras]``).</span>
+</span><span id="line-380"><span class="sd">    - Your FastAPI app is in ``api_dir/`` (will be COPYed into the image).</span>
+</span><span id="line-381"><span class="sd">    - Your React UI is pre-built in ``ui_dist_dir/`` (will be COPYed in).</span>
+</span><span id="line-382">
+</span><span id="line-383"><span class="sd">    Why pre-build the UI locally instead of in the Dockerfile? Because</span>
+</span><span id="line-384"><span class="sd">    ``package-lock.json`` may have ``file:`` deps to a local monorepo that</span>
+</span><span id="line-385"><span class="sd">    doesn't exist on the build machine. Pre-building sidesteps the issue.</span>
+</span><span id="line-386">
+</span><span id="line-387"><span class="sd">    :param package: PyPI package name.</span>
+</span><span id="line-388"><span class="sd">    :param extras: Extras spec (without brackets), e.g. ``"web"`` →</span>
+</span><span id="line-389"><span class="sd">        ``package[web]``. Pass empty string to omit.</span>
+</span><span id="line-390"><span class="sd">    :param version_spec: PEP 440 version specifier, e.g. ``"~=0.1.1"``.</span>
+</span><span id="line-391"><span class="sd">        Empty string means "latest".</span>
+</span><span id="line-392"><span class="sd">    :param python_version: Python base image tag (``"3.12"`` → ``python:3.12-slim``).</span>
+</span><span id="line-393"><span class="sd">    :param api_module: ``module.path:app_attr`` for uvicorn.</span>
+</span><span id="line-394"><span class="sd">    :param port: Port to expose (HF Spaces uses 7860 for Docker SDK).</span>
+</span><span id="line-395"><span class="sd">    :param api_dir: Local path of the FastAPI source, relative to the Space repo root.</span>
+</span><span id="line-396"><span class="sd">    :param ui_dist_dir: Local path of the pre-built React dist, relative to the Space repo root.</span>
+</span><span id="line-397"><span class="sd">    :param extra_run_lines: Additional ``RUN`` lines to insert (e.g., to</span>
+</span><span id="line-398"><span class="sd">        pre-cache datasets so cold start is sub-second).</span>
+</span><span id="line-399"><span class="sd">    :returns: The Dockerfile contents as a string.</span>
+</span><span id="line-400"><span class="sd">    """</span>
+</span><span id="line-401">    <span class="n">extras_spec</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"[</span><span class="si">{</span><span class="n">extras</span><span class="si">}</span><span class="s2">]"</span> <span class="k">if</span> <span class="n">extras</span> <span class="k">else</span> <span class="s2">""</span>
+</span><span id="line-402">    <span class="n">pip_target</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">package</span><span class="si">}{</span><span class="n">extras_spec</span><span class="si">}{</span><span class="n">version_spec</span><span class="si">}</span><span class="s2">"</span>
+</span><span id="line-403">    <span class="n">extras_block</span> <span class="o">=</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"RUN </span><span class="si">{</span><span class="n">line</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">extra_run_lines</span><span class="p">)</span>
+</span><span id="line-404">    <span class="n">extras_block</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="si">{</span><span class="n">extras_block</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span> <span class="k">if</span> <span class="n">extras_block</span> <span class="k">else</span> <span class="s2">""</span>
+</span><span id="line-405">
+</span><span id="line-406">    <span class="k">return</span> <span class="p">(</span>
+</span><span id="line-407">        <span class="sa">f</span><span class="s2">"FROM python:</span><span class="si">{</span><span class="n">python_version</span><span class="si">}</span><span class="s2">-slim</span><span class="se">\n</span><span class="s2">"</span>
+</span><span id="line-408">        <span class="sa">f</span><span class="s2">"WORKDIR /app</span><span class="se">\n</span><span class="s2">"</span>
+</span><span id="line-409">        <span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span>
+</span><span id="line-410">        <span class="sa">f</span><span class="s2">"# Install </span><span class="si">{</span><span class="n">package</span><span class="si">}</span><span class="s2"> from PyPI.</span><span class="se">\n</span><span class="s2">"</span>
+</span><span id="line-411">        <span class="sa">f</span><span class="s1">'RUN pip install --no-cache-dir "</span><span class="si">{</span><span class="n">pip_target</span><span class="si">}</span><span class="s1">"</span><span class="se">\n</span><span class="s1">'</span>
+</span><span id="line-412">        <span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span>
+</span><span id="line-413">        <span class="sa">f</span><span class="s2">"# FastAPI app source + prebuilt React UI.</span><span class="se">\n</span><span class="s2">"</span>
+</span><span id="line-414">        <span class="sa">f</span><span class="s2">"COPY </span><span class="si">{</span><span class="n">api_dir</span><span class="si">}</span><span class="s2">/ /app/</span><span class="si">{</span><span class="n">api_dir</span><span class="si">}</span><span class="s2">/</span><span class="se">\n</span><span class="s2">"</span>
+</span><span id="line-415">        <span class="sa">f</span><span class="s2">"COPY </span><span class="si">{</span><span class="n">ui_dist_dir</span><span class="si">}</span><span class="s2">/ /app/</span><span class="si">{</span><span class="n">ui_dist_dir</span><span class="si">}</span><span class="s2">/</span><span class="se">\n</span><span class="s2">"</span>
+</span><span id="line-416">        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">extras_block</span><span class="si">}</span><span class="s2">"</span>
+</span><span id="line-417">        <span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span>
+</span><span id="line-418">        <span class="sa">f</span><span class="s2">"EXPOSE </span><span class="si">{</span><span class="n">port</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
+</span><span id="line-419">        <span class="sa">f</span><span class="s1">'CMD ["uvicorn", "</span><span class="si">{</span><span class="n">api_module</span><span class="si">}</span><span class="s1">", "--host", "0.0.0.0", "--port", "</span><span class="si">{</span><span class="n">port</span><span class="si">}</span><span class="s1">"]</span><span class="se">\n</span><span class="s1">'</span>
+</span><span id="line-420">    <span class="p">)</span></div>
 
-</span><span id="line-406">
-</span><span id="line-407">
+</span><span id="line-421">
+</span><span id="line-422">
 <div class="viewcode-block" id="render_space_readme">
 <a class="viewcode-back" href="../../_autosummary/hfdol.deploy.html#hfdol.render_space_readme">[docs]</a>
-</span><span id="line-408"><span class="k">def</span><span class="w"> </span><span class="nf">render_space_readme</span><span class="p">(</span>
-</span><span id="line-409">    <span class="n">title</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span id="line-410">    <span class="o">*</span><span class="p">,</span>
-</span><span id="line-411">    <span class="n">color_from</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"blue"</span><span class="p">,</span>
-</span><span id="line-412">    <span class="n">color_to</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"green"</span><span class="p">,</span>
-</span><span id="line-413">    <span class="n">sdk</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"docker"</span><span class="p">,</span>
-</span><span id="line-414">    <span class="n">port</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DFLT_DOCKER_PORT</span><span class="p">,</span>
-</span><span id="line-415">    <span class="n">pinned</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span id="line-416">    <span class="n">body</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
-</span><span id="line-417"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span id="line-418"><span class="w">    </span><span class="sd">"""Render an HF Space README with the YAML frontmatter HF requires.</span>
-</span><span id="line-419">
-</span><span id="line-420"><span class="sd">    The frontmatter sets the Space's metadata (sdk, port, etc.) — required</span>
-</span><span id="line-421"><span class="sd">    even for Docker SDK Spaces. Body is appended after.</span>
-</span><span id="line-422">
-</span><span id="line-423"><span class="sd">    :param title: Display title for the Space.</span>
-</span><span id="line-424"><span class="sd">    :param color_from: Gradient start color (HF picks from a small palette).</span>
-</span><span id="line-425"><span class="sd">    :param color_to: Gradient end color.</span>
-</span><span id="line-426"><span class="sd">    :param sdk: ``"docker"``, ``"gradio"``, ``"streamlit"``, ``"static"``.</span>
-</span><span id="line-427"><span class="sd">    :param port: ``app_port`` (Docker SDK uses this; ignored otherwise).</span>
-</span><span id="line-428"><span class="sd">    :param pinned: Whether to pin to the user's HF profile.</span>
-</span><span id="line-429"><span class="sd">    :param body: Markdown content to append after the frontmatter.</span>
-</span><span id="line-430"><span class="sd">    """</span>
-</span><span id="line-431">    <span class="k">return</span> <span class="p">(</span>
-</span><span id="line-432">        <span class="sa">f</span><span class="s2">"---</span><span class="se">\n</span><span class="s2">"</span>
-</span><span id="line-433">        <span class="sa">f</span><span class="s2">"title: </span><span class="si">{</span><span class="n">title</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
-</span><span id="line-434">        <span class="sa">f</span><span class="s2">"colorFrom: </span><span class="si">{</span><span class="n">color_from</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
-</span><span id="line-435">        <span class="sa">f</span><span class="s2">"colorTo: </span><span class="si">{</span><span class="n">color_to</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
-</span><span id="line-436">        <span class="sa">f</span><span class="s2">"sdk: </span><span class="si">{</span><span class="n">sdk</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
-</span><span id="line-437">        <span class="sa">f</span><span class="s2">"app_port: </span><span class="si">{</span><span class="n">port</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
-</span><span id="line-438">        <span class="sa">f</span><span class="s2">"pinned: </span><span class="si">{</span><span class="s1">'true'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">pinned</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">'false'</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
-</span><span id="line-439">        <span class="sa">f</span><span class="s2">"---</span><span class="se">\n</span><span class="s2">"</span>
-</span><span id="line-440">        <span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span>
-</span><span id="line-441">        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">body</span><span class="si">}</span><span class="s2">"</span><span class="o">.</span><span class="n">rstrip</span><span class="p">()</span>
-</span><span id="line-442">        <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span>
-</span><span id="line-443">    <span class="p">)</span></div>
+</span><span id="line-423"><span class="k">def</span><span class="w"> </span><span class="nf">render_space_readme</span><span class="p">(</span>
+</span><span id="line-424">    <span class="n">title</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="line-425">    <span class="o">*</span><span class="p">,</span>
+</span><span id="line-426">    <span class="n">color_from</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"blue"</span><span class="p">,</span>
+</span><span id="line-427">    <span class="n">color_to</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"green"</span><span class="p">,</span>
+</span><span id="line-428">    <span class="n">sdk</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"docker"</span><span class="p">,</span>
+</span><span id="line-429">    <span class="n">port</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DFLT_DOCKER_PORT</span><span class="p">,</span>
+</span><span id="line-430">    <span class="n">pinned</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span id="line-431">    <span class="n">body</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
+</span><span id="line-432"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span id="line-433"><span class="w">    </span><span class="sd">"""Render an HF Space README with the YAML frontmatter HF requires.</span>
+</span><span id="line-434">
+</span><span id="line-435"><span class="sd">    The frontmatter sets the Space's metadata (sdk, port, etc.) — required</span>
+</span><span id="line-436"><span class="sd">    even for Docker SDK Spaces. Body is appended after.</span>
+</span><span id="line-437">
+</span><span id="line-438"><span class="sd">    :param title: Display title for the Space.</span>
+</span><span id="line-439"><span class="sd">    :param color_from: Gradient start color (HF picks from a small palette).</span>
+</span><span id="line-440"><span class="sd">    :param color_to: Gradient end color.</span>
+</span><span id="line-441"><span class="sd">    :param sdk: ``"docker"``, ``"gradio"``, ``"streamlit"``, ``"static"``.</span>
+</span><span id="line-442"><span class="sd">    :param port: ``app_port`` (Docker SDK uses this; ignored otherwise).</span>
+</span><span id="line-443"><span class="sd">    :param pinned: Whether to pin to the user's HF profile.</span>
+</span><span id="line-444"><span class="sd">    :param body: Markdown content to append after the frontmatter.</span>
+</span><span id="line-445"><span class="sd">    """</span>
+</span><span id="line-446">    <span class="k">return</span> <span class="p">(</span>
+</span><span id="line-447">        <span class="sa">f</span><span class="s2">"---</span><span class="se">\n</span><span class="s2">"</span>
+</span><span id="line-448">        <span class="sa">f</span><span class="s2">"title: </span><span class="si">{</span><span class="n">title</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
+</span><span id="line-449">        <span class="sa">f</span><span class="s2">"colorFrom: </span><span class="si">{</span><span class="n">color_from</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
+</span><span id="line-450">        <span class="sa">f</span><span class="s2">"colorTo: </span><span class="si">{</span><span class="n">color_to</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
+</span><span id="line-451">        <span class="sa">f</span><span class="s2">"sdk: </span><span class="si">{</span><span class="n">sdk</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
+</span><span id="line-452">        <span class="sa">f</span><span class="s2">"app_port: </span><span class="si">{</span><span class="n">port</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
+</span><span id="line-453">        <span class="sa">f</span><span class="s2">"pinned: </span><span class="si">{</span><span class="s1">'true'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">pinned</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">'false'</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
+</span><span id="line-454">        <span class="sa">f</span><span class="s2">"---</span><span class="se">\n</span><span class="s2">"</span>
+</span><span id="line-455">        <span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span>
+</span><span id="line-456">        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">body</span><span class="si">}</span><span class="s2">"</span><span class="o">.</span><span class="n">rstrip</span><span class="p">()</span>
+</span><span id="line-457">        <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span>
+</span><span id="line-458">    <span class="p">)</span></div>
 
-</span><span id="line-444">
-</span><span id="line-445">
-</span><span id="line-446"><span class="c1"># ---------------------------------------------------------------------------</span>
-</span><span id="line-447"><span class="c1"># Convenience: stage a webapp directory</span>
-</span><span id="line-448"><span class="c1"># ---------------------------------------------------------------------------</span>
-</span><span id="line-449">
-</span><span id="line-450">
+</span><span id="line-459">
+</span><span id="line-460">
+</span><span id="line-461"><span class="c1"># ---------------------------------------------------------------------------</span>
+</span><span id="line-462"><span class="c1"># Convenience: stage a webapp directory</span>
+</span><span id="line-463"><span class="c1"># ---------------------------------------------------------------------------</span>
+</span><span id="line-464">
+</span><span id="line-465">
 <div class="viewcode-block" id="stage_webapp">
 <a class="viewcode-back" href="../../_autosummary/hfdol.deploy.html#hfdol.stage_webapp">[docs]</a>
-</span><span id="line-451"><span class="k">def</span><span class="w"> </span><span class="nf">stage_webapp</span><span class="p">(</span>
-</span><span id="line-452">    <span class="o">*</span><span class="p">,</span>
-</span><span id="line-453">    <span class="n">staging_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">,</span>
-</span><span id="line-454">    <span class="n">api_src</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">,</span>
-</span><span id="line-455">    <span class="n">ui_dist_src</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">,</span>
-</span><span id="line-456">    <span class="n">api_dir_in_space</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"webapp/api"</span><span class="p">,</span>
-</span><span id="line-457">    <span class="n">ui_dist_dir_in_space</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"webapp/ui/dist"</span><span class="p">,</span>
-</span><span id="line-458">    <span class="n">dockerfile_text</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-459">    <span class="n">readme_text</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-460">    <span class="n">extra_files</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="line-461"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">:</span>
-</span><span id="line-462"><span class="w">    </span><span class="sd">"""Lay out the contents of a Space repo in a local staging directory.</span>
-</span><span id="line-463">
-</span><span id="line-464"><span class="sd">    Idempotent: re-running replaces the API and UI dirs but reuses what's</span>
-</span><span id="line-465"><span class="sd">    already there for things you didn't pass (e.g., an existing Dockerfile).</span>
-</span><span id="line-466">
-</span><span id="line-467"><span class="sd">    :param staging_dir: Where to assemble the Space contents.</span>
-</span><span id="line-468"><span class="sd">    :param api_src: Local source directory for the FastAPI app.</span>
-</span><span id="line-469"><span class="sd">    :param ui_dist_src: Local source directory for the pre-built React dist.</span>
-</span><span id="line-470"><span class="sd">    :param api_dir_in_space: Path inside the Space repo for the API.</span>
-</span><span id="line-471"><span class="sd">    :param ui_dist_dir_in_space: Path inside the Space repo for the UI dist.</span>
-</span><span id="line-472"><span class="sd">    :param dockerfile_text: Dockerfile contents (use :func:`render_pypi_webapp_dockerfile`).</span>
-</span><span id="line-473"><span class="sd">        If None, only writes one if the staging dir doesn't already have it.</span>
-</span><span id="line-474"><span class="sd">    :param readme_text: README contents (use :func:`render_space_readme`).</span>
-</span><span id="line-475"><span class="sd">        Same conditional behavior as ``dockerfile_text``.</span>
-</span><span id="line-476"><span class="sd">    :param extra_files: ``{relative_path: contents}`` extras (e.g., ``.gitignore``).</span>
-</span><span id="line-477"><span class="sd">    :returns: The staging directory path.</span>
-</span><span id="line-478"><span class="sd">    """</span>
-</span><span id="line-479">    <span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
-</span><span id="line-480">
-</span><span id="line-481">    <span class="n">staging_dir</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">staging_dir</span><span class="p">)</span>
-</span><span id="line-482">    <span class="n">api_src</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">api_src</span><span class="p">)</span>
-</span><span id="line-483">    <span class="n">ui_dist_src</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">ui_dist_src</span><span class="p">)</span>
-</span><span id="line-484">
-</span><span id="line-485">    <span class="k">if</span> <span class="ow">not</span> <span class="n">api_src</span><span class="o">.</span><span class="n">is_dir</span><span class="p">():</span>
-</span><span id="line-486">        <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing API source: </span><span class="si">{</span><span class="n">api_src</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</span><span id="line-487">    <span class="k">if</span> <span class="ow">not</span> <span class="n">ui_dist_src</span><span class="o">.</span><span class="n">is_dir</span><span class="p">():</span>
-</span><span id="line-488">        <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing UI dist (build first): </span><span class="si">{</span><span class="n">ui_dist_src</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</span><span id="line-489">
-</span><span id="line-490">    <span class="n">staging_dir</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span id="line-491">
-</span><span id="line-492">    <span class="n">api_dst</span> <span class="o">=</span> <span class="n">staging_dir</span> <span class="o">/</span> <span class="n">api_dir_in_space</span>
-</span><span id="line-493">    <span class="k">if</span> <span class="n">api_dst</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
-</span><span id="line-494">        <span class="n">shutil</span><span class="o">.</span><span class="n">rmtree</span><span class="p">(</span><span class="n">api_dst</span><span class="p">)</span>
-</span><span id="line-495">    <span class="n">api_dst</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span id="line-496">    <span class="n">shutil</span><span class="o">.</span><span class="n">copytree</span><span class="p">(</span><span class="n">api_src</span><span class="p">,</span> <span class="n">api_dst</span><span class="p">)</span>
-</span><span id="line-497">
-</span><span id="line-498">    <span class="n">ui_dst</span> <span class="o">=</span> <span class="n">staging_dir</span> <span class="o">/</span> <span class="n">ui_dist_dir_in_space</span>
-</span><span id="line-499">    <span class="k">if</span> <span class="n">ui_dst</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
-</span><span id="line-500">        <span class="n">shutil</span><span class="o">.</span><span class="n">rmtree</span><span class="p">(</span><span class="n">ui_dst</span><span class="p">)</span>
-</span><span id="line-501">    <span class="n">ui_dst</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span id="line-502">    <span class="n">shutil</span><span class="o">.</span><span class="n">copytree</span><span class="p">(</span><span class="n">ui_dist_src</span><span class="p">,</span> <span class="n">ui_dst</span><span class="p">)</span>
-</span><span id="line-503">
-</span><span id="line-504">    <span class="n">dockerfile</span> <span class="o">=</span> <span class="n">staging_dir</span> <span class="o">/</span> <span class="s2">"Dockerfile"</span>
-</span><span id="line-505">    <span class="k">if</span> <span class="n">dockerfile_text</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-506">        <span class="n">dockerfile</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">dockerfile_text</span><span class="p">)</span>
-</span><span id="line-507">    <span class="k">elif</span> <span class="ow">not</span> <span class="n">dockerfile</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
-</span><span id="line-508">        <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span>
-</span><span id="line-509">            <span class="sa">f</span><span class="s2">"No Dockerfile in </span><span class="si">{</span><span class="n">staging_dir</span><span class="si">}</span><span class="s2"> and none provided. "</span>
-</span><span id="line-510">            <span class="sa">f</span><span class="s2">"Pass dockerfile_text=render_pypi_webapp_dockerfile(...)."</span>
-</span><span id="line-511">        <span class="p">)</span>
+</span><span id="line-466"><span class="k">def</span><span class="w"> </span><span class="nf">stage_webapp</span><span class="p">(</span>
+</span><span id="line-467">    <span class="o">*</span><span class="p">,</span>
+</span><span id="line-468">    <span class="n">staging_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">,</span>
+</span><span id="line-469">    <span class="n">api_src</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">,</span>
+</span><span id="line-470">    <span class="n">ui_dist_src</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">,</span>
+</span><span id="line-471">    <span class="n">api_dir_in_space</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"webapp/api"</span><span class="p">,</span>
+</span><span id="line-472">    <span class="n">ui_dist_dir_in_space</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"webapp/ui/dist"</span><span class="p">,</span>
+</span><span id="line-473">    <span class="n">dockerfile_text</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-474">    <span class="n">readme_text</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-475">    <span class="n">extra_files</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="line-476"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">:</span>
+</span><span id="line-477"><span class="w">    </span><span class="sd">"""Lay out the contents of a Space repo in a local staging directory.</span>
+</span><span id="line-478">
+</span><span id="line-479"><span class="sd">    Idempotent: re-running replaces the API and UI dirs but reuses what's</span>
+</span><span id="line-480"><span class="sd">    already there for things you didn't pass (e.g., an existing Dockerfile).</span>
+</span><span id="line-481">
+</span><span id="line-482"><span class="sd">    :param staging_dir: Where to assemble the Space contents.</span>
+</span><span id="line-483"><span class="sd">    :param api_src: Local source directory for the FastAPI app.</span>
+</span><span id="line-484"><span class="sd">    :param ui_dist_src: Local source directory for the pre-built React dist.</span>
+</span><span id="line-485"><span class="sd">    :param api_dir_in_space: Path inside the Space repo for the API.</span>
+</span><span id="line-486"><span class="sd">    :param ui_dist_dir_in_space: Path inside the Space repo for the UI dist.</span>
+</span><span id="line-487"><span class="sd">    :param dockerfile_text: Dockerfile contents (use :func:`render_pypi_webapp_dockerfile`).</span>
+</span><span id="line-488"><span class="sd">        If None, only writes one if the staging dir doesn't already have it.</span>
+</span><span id="line-489"><span class="sd">    :param readme_text: README contents (use :func:`render_space_readme`).</span>
+</span><span id="line-490"><span class="sd">        Same conditional behavior as ``dockerfile_text``.</span>
+</span><span id="line-491"><span class="sd">    :param extra_files: ``{relative_path: contents}`` extras (e.g., ``.gitignore``).</span>
+</span><span id="line-492"><span class="sd">    :returns: The staging directory path.</span>
+</span><span id="line-493"><span class="sd">    """</span>
+</span><span id="line-494">    <span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
+</span><span id="line-495">
+</span><span id="line-496">    <span class="n">staging_dir</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">staging_dir</span><span class="p">)</span>
+</span><span id="line-497">    <span class="n">api_src</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">api_src</span><span class="p">)</span>
+</span><span id="line-498">    <span class="n">ui_dist_src</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">ui_dist_src</span><span class="p">)</span>
+</span><span id="line-499">
+</span><span id="line-500">    <span class="k">if</span> <span class="ow">not</span> <span class="n">api_src</span><span class="o">.</span><span class="n">is_dir</span><span class="p">():</span>
+</span><span id="line-501">        <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing API source: </span><span class="si">{</span><span class="n">api_src</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="line-502">    <span class="k">if</span> <span class="ow">not</span> <span class="n">ui_dist_src</span><span class="o">.</span><span class="n">is_dir</span><span class="p">():</span>
+</span><span id="line-503">        <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing UI dist (build first): </span><span class="si">{</span><span class="n">ui_dist_src</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="line-504">
+</span><span id="line-505">    <span class="n">staging_dir</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="line-506">
+</span><span id="line-507">    <span class="n">api_dst</span> <span class="o">=</span> <span class="n">staging_dir</span> <span class="o">/</span> <span class="n">api_dir_in_space</span>
+</span><span id="line-508">    <span class="k">if</span> <span class="n">api_dst</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+</span><span id="line-509">        <span class="n">shutil</span><span class="o">.</span><span class="n">rmtree</span><span class="p">(</span><span class="n">api_dst</span><span class="p">)</span>
+</span><span id="line-510">    <span class="n">api_dst</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="line-511">    <span class="n">shutil</span><span class="o">.</span><span class="n">copytree</span><span class="p">(</span><span class="n">api_src</span><span class="p">,</span> <span class="n">api_dst</span><span class="p">)</span>
 </span><span id="line-512">
-</span><span id="line-513">    <span class="n">readme</span> <span class="o">=</span> <span class="n">staging_dir</span> <span class="o">/</span> <span class="s2">"README.md"</span>
-</span><span id="line-514">    <span class="k">if</span> <span class="n">readme_text</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-515">        <span class="n">readme</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">readme_text</span><span class="p">)</span>
-</span><span id="line-516">    <span class="k">elif</span> <span class="ow">not</span> <span class="n">readme</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
-</span><span id="line-517">        <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span>
-</span><span id="line-518">            <span class="sa">f</span><span class="s2">"No README.md in </span><span class="si">{</span><span class="n">staging_dir</span><span class="si">}</span><span class="s2"> and none provided. "</span>
-</span><span id="line-519">            <span class="sa">f</span><span class="s2">"Pass readme_text=render_space_readme(...)."</span>
-</span><span id="line-520">        <span class="p">)</span>
-</span><span id="line-521">
-</span><span id="line-522">    <span class="k">if</span> <span class="n">extra_files</span><span class="p">:</span>
-</span><span id="line-523">        <span class="k">for</span> <span class="n">relpath</span><span class="p">,</span> <span class="n">contents</span> <span class="ow">in</span> <span class="n">extra_files</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-</span><span id="line-524">            <span class="n">target</span> <span class="o">=</span> <span class="n">staging_dir</span> <span class="o">/</span> <span class="n">relpath</span>
-</span><span id="line-525">            <span class="n">target</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span id="line-526">            <span class="n">target</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">contents</span><span class="p">)</span>
+</span><span id="line-513">    <span class="n">ui_dst</span> <span class="o">=</span> <span class="n">staging_dir</span> <span class="o">/</span> <span class="n">ui_dist_dir_in_space</span>
+</span><span id="line-514">    <span class="k">if</span> <span class="n">ui_dst</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+</span><span id="line-515">        <span class="n">shutil</span><span class="o">.</span><span class="n">rmtree</span><span class="p">(</span><span class="n">ui_dst</span><span class="p">)</span>
+</span><span id="line-516">    <span class="n">ui_dst</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="line-517">    <span class="n">shutil</span><span class="o">.</span><span class="n">copytree</span><span class="p">(</span><span class="n">ui_dist_src</span><span class="p">,</span> <span class="n">ui_dst</span><span class="p">)</span>
+</span><span id="line-518">
+</span><span id="line-519">    <span class="n">dockerfile</span> <span class="o">=</span> <span class="n">staging_dir</span> <span class="o">/</span> <span class="s2">"Dockerfile"</span>
+</span><span id="line-520">    <span class="k">if</span> <span class="n">dockerfile_text</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-521">        <span class="n">dockerfile</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">dockerfile_text</span><span class="p">)</span>
+</span><span id="line-522">    <span class="k">elif</span> <span class="ow">not</span> <span class="n">dockerfile</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+</span><span id="line-523">        <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span>
+</span><span id="line-524">            <span class="sa">f</span><span class="s2">"No Dockerfile in </span><span class="si">{</span><span class="n">staging_dir</span><span class="si">}</span><span class="s2"> and none provided. "</span>
+</span><span id="line-525">            <span class="sa">f</span><span class="s2">"Pass dockerfile_text=render_pypi_webapp_dockerfile(...)."</span>
+</span><span id="line-526">        <span class="p">)</span>
 </span><span id="line-527">
-</span><span id="line-528">    <span class="k">return</span> <span class="n">staging_dir</span></div>
+</span><span id="line-528">    <span class="n">readme</span> <span class="o">=</span> <span class="n">staging_dir</span> <span class="o">/</span> <span class="s2">"README.md"</span>
+</span><span id="line-529">    <span class="k">if</span> <span class="n">readme_text</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-530">        <span class="n">readme</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">readme_text</span><span class="p">)</span>
+</span><span id="line-531">    <span class="k">elif</span> <span class="ow">not</span> <span class="n">readme</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+</span><span id="line-532">        <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span>
+</span><span id="line-533">            <span class="sa">f</span><span class="s2">"No README.md in </span><span class="si">{</span><span class="n">staging_dir</span><span class="si">}</span><span class="s2"> and none provided. "</span>
+</span><span id="line-534">            <span class="sa">f</span><span class="s2">"Pass readme_text=render_space_readme(...)."</span>
+</span><span id="line-535">        <span class="p">)</span>
+</span><span id="line-536">
+</span><span id="line-537">    <span class="k">if</span> <span class="n">extra_files</span><span class="p">:</span>
+</span><span id="line-538">        <span class="k">for</span> <span class="n">relpath</span><span class="p">,</span> <span class="n">contents</span> <span class="ow">in</span> <span class="n">extra_files</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+</span><span id="line-539">            <span class="n">target</span> <span class="o">=</span> <span class="n">staging_dir</span> <span class="o">/</span> <span class="n">relpath</span>
+</span><span id="line-540">            <span class="n">target</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="line-541">            <span class="n">target</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">contents</span><span class="p">)</span>
+</span><span id="line-542">
+</span><span id="line-543">    <span class="k">return</span> <span class="n">staging_dir</span></div>
 
 </span></code></pre></div>
     </div></div>
@@ -735,7 +750,7 @@
 </footer>
     </div>
     
-    <script src="../../_static/documentation_options.js?v=b3d22ae5"></script>
+    <script src="../../_static/documentation_options.js?v=842aa08f"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>

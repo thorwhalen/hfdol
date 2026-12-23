@@ -38,14 +38,14 @@ Can be used in two ways:
 1. Via subclasses (HfDatasets, HfModels, etc.) for common types - best UX
 2. Via direct parameterization for less common types or dynamic use
 
-#### get_size(key, , unit_bytes=1073741824)
+#### get_size(key, `*`, unit_bytes=1073741824)
 
 Get size (by default, in GiB) of an item from it’s key (repo ID)
 
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### hfdol.create_or_update_space(repo_id, , sdk='docker', private=False, token=None, exist_ok=True)
+### hfdol.create_or_update_space(repo_id, `*`, sdk='docker', private=False, token=None, exist_ok=True)
 
 Create an HF Space if it doesn’t exist; otherwise return its info.
 
@@ -61,7 +61,7 @@ Idempotent. Safe to call before every deploy.
 * **Returns:**
   `SpaceInfo` for the (now-existing) Space.
 
-### hfdol.deploy_webapp(repo_id, source_dir, , sdk='docker', private=False, token=None, message='Deploy webapp', ignore_patterns=('node_modules/\*\*', '_\_pycache_\_/\*\*', '\*.pyc', '.DS_Store', '.git/\*\*'), delete_patterns=None, rebuild=True, wait=True, timeout=900)
+### hfdol.deploy_webapp(repo_id, source_dir, `*`, sdk='docker', private=False, token=None, message='Deploy webapp', ignore_patterns=('node_modules/\*\*', '_\_pycache_\_/\*\*', '\*.pyc', '.DS_Store', '.git/\*\*'), delete_patterns=None, rebuild=True, wait=True, timeout=900)
 
 End-to-end: create-if-missing → upload → factory reboot → wait for build.
 
@@ -89,7 +89,7 @@ everything that goes on the Space repo: `Dockerfile`, `README.md`
 * **Returns:**
   `BuildResult` if `wait=True`, else `None`.
 
-### hfdol.ensure_write_token(, env_var='HF_WRITE_TOKEN', keys_file=PosixPath('/home/runner/.keys'))
+### hfdol.ensure_write_token(`*`, env_var='HF_WRITE_TOKEN', keys_file=PosixPath('/home/runner/.keys'))
 
 Return a write-scoped HF token; source `~/.keys` if needed.
 
@@ -107,7 +107,7 @@ in `~/.keys` as `export HF_WRITE_TOKEN=hf_...`.
 * **Raises:**
   [**SystemExit**](https://docs.python.org/3/builtins/exceptions.html#SystemExit) – If no token can be resolved.
 
-### hfdol.factory_reboot(repo_id, , token=None)
+### hfdol.factory_reboot(repo_id, `*`, token=None)
 
 Trigger a from-scratch rebuild of the Space (busts Docker layer cache).
 
@@ -121,7 +121,7 @@ version, or when system deps in the Dockerfile changed.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### hfdol.get_size(repo_id, , unit_bytes=1073741824, repo_type)
+### hfdol.get_size(repo_id, `*`, unit_bytes=1073741824, repo_type)
 
 Calculates the total size of a Hugging Face repository (model, dataset, or space) in GiB.
 
@@ -137,7 +137,7 @@ Calculates the total size of a Hugging Face repository (model, dataset, or space
 * **Raises:**
   [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – If repo_type is “paper” (papers don’t have file sizes) or if repo_type is invalid.
 
-### hfdol.render_pypi_webapp_dockerfile(package, , extras='web', version_spec='', python_version='3.12', api_module='webapp.api.main:app', port=7860, api_dir='webapp/api', ui_dist_dir='webapp/ui/dist', extra_run_lines=())
+### hfdol.render_pypi_webapp_dockerfile(package, `*`, extras='web', version_spec='', python_version='3.12', api_module='webapp.api.main:app', port=7860, api_dir='webapp/api', ui_dist_dir='webapp/ui/dist', extra_run_lines=())
 
 Render a Dockerfile for the canonical “PyPI package + FastAPI + React” pattern.
 
@@ -169,7 +169,7 @@ doesn’t exist on the build machine. Pre-building sidesteps the issue.
 * **Returns:**
   The Dockerfile contents as a string.
 
-### hfdol.render_space_readme(title, , color_from='blue', color_to='green', sdk='docker', port=7860, pinned=False, body='')
+### hfdol.render_space_readme(title, `*`, color_from='blue', color_to='green', sdk='docker', port=7860, pinned=False, body='')
 
 Render an HF Space README with the YAML frontmatter HF requires.
 
@@ -187,7 +187,7 @@ even for Docker SDK Spaces. Body is appended after.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### hfdol.stage_webapp(, staging_dir, api_src, ui_dist_src, api_dir_in_space='webapp/api', ui_dist_dir_in_space='webapp/ui/dist', dockerfile_text=None, readme_text=None, extra_files=None)
+### hfdol.stage_webapp(`*`, staging_dir, api_src, ui_dist_src, api_dir_in_space='webapp/api', ui_dist_dir_in_space='webapp/ui/dist', dockerfile_text=None, readme_text=None, extra_files=None)
 
 Lay out the contents of a Space repo in a local staging directory.
 
@@ -210,7 +210,7 @@ already there for things you didn’t pass (e.g., an existing Dockerfile).
 * **Returns:**
   The staging directory path.
 
-### hfdol.upload_app_dir(repo_id, folder_path, , message='Update app contents', token=None, ignore_patterns=('node_modules/\*\*', '_\_pycache_\_/\*\*', '\*.pyc', '.DS_Store', '.git/\*\*'), delete_patterns=None)
+### hfdol.upload_app_dir(repo_id, folder_path, `*`, message='Update app contents', token=None, ignore_patterns=('node_modules/\*\*', '_\_pycache_\_/\*\*', '\*.pyc', '.DS_Store', '.git/\*\*'), delete_patterns=None)
 
 Upload a local folder to an HF Space, replacing the live files.
 
@@ -230,12 +230,14 @@ the local folder are NOT deleted unless you pass `delete_patterns`.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### hfdol.wait_for_build(repo_id, , token=None, timeout=900, poll_interval=15, on_stage_change=None)
+### hfdol.wait_for_build(repo_id, `*`, token=None, timeout=900, poll_interval=15, on_stage_change=None)
 
 Poll Space status until it lands in a terminal state or times out.
 
-Terminal states: `RUNNING`, `RUNNING_BUILDING` (success); `BUILD_ERROR`,
-`RUNTIME_ERROR` (failure). Times out after `timeout` seconds.
+Terminal states: `RUNNING` (success); `BUILD_ERROR`, `RUNTIME_ERROR`,
+`CONFIG_ERROR`, `NO_APP_FILE`, `PAUSED`, `STOPPED` (failure). Any other
+stage, `RUNNING_BUILDING` included, keeps it polling. Times out after
+`timeout` seconds.
 
 * **Parameters:**
   * **repo_id** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – `owner/space-name`.

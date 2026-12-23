@@ -175,12 +175,12 @@ For more search options, see the <a class="reference external" href="https://hug
 <p><code class="docutils literal notranslate"><span class="pre">hfdol.viewer</span></code> talks to the Hub’s dataset viewer, which has already computed the schema, first rows, statistics and Parquet files of most public datasets. It is standard library only, so it imports in milliseconds.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span id="line-1"><span class="kn">from</span><span class="w"> </span><span class="nn">hfdol</span><span class="w"> </span><span class="kn">import</span> <span class="n">viewer</span>
 </span><span id="line-2">
-</span><span id="line-3"><span class="n">viewer</span><span class="o">.</span><span class="n">search_datasets</span><span class="p">(</span><span class="s2">"llm pricing"</span><span class="p">,</span> <span class="n">limit</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>           <span class="c1"># Hub search hits (dicts)</span>
-</span><span id="line-4"><span class="n">viewer</span><span class="o">.</span><span class="n">splits</span><span class="p">(</span><span class="s2">"labofsahil/LLM-Pricing-Data"</span><span class="p">)</span>             <span class="c1"># the (config, split) pairs</span>
+</span><span id="line-3"><span class="n">viewer</span><span class="o">.</span><span class="n">search_datasets</span><span class="p">(</span><span class="s2">"llm pricing"</span><span class="p">,</span> <span class="n">limit</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>  <span class="c1"># Hub search hits (dicts)</span>
+</span><span id="line-4"><span class="n">viewer</span><span class="o">.</span><span class="n">splits</span><span class="p">(</span><span class="s2">"labofsahil/LLM-Pricing-Data"</span><span class="p">)</span>  <span class="c1"># the (config, split) pairs</span>
 </span><span id="line-5"><span class="n">page</span> <span class="o">=</span> <span class="n">viewer</span><span class="o">.</span><span class="n">first_rows</span><span class="p">(</span><span class="s2">"labofsahil/LLM-Pricing-Data"</span><span class="p">)</span>  <span class="c1"># features + first rows</span>
-</span><span id="line-6"><span class="n">viewer</span><span class="o">.</span><span class="n">statistics</span><span class="p">(</span><span class="s2">"labofsahil/LLM-Pricing-Data"</span><span class="p">)</span>         <span class="c1"># per-column statistics</span>
-</span><span id="line-7"><span class="n">viewer</span><span class="o">.</span><span class="n">parquet_files</span><span class="p">(</span><span class="s2">"labofsahil/LLM-Pricing-Data"</span><span class="p">)</span>      <span class="c1"># Parquet URLs, range-readable</span>
-</span><span id="line-8"><span class="n">viewer</span><span class="o">.</span><span class="n">croissant</span><span class="p">(</span><span class="s2">"labofsahil/LLM-Pricing-Data"</span><span class="p">)</span>          <span class="c1"># Croissant JSON-LD record</span>
+</span><span id="line-6"><span class="n">viewer</span><span class="o">.</span><span class="n">statistics</span><span class="p">(</span><span class="s2">"labofsahil/LLM-Pricing-Data"</span><span class="p">)</span>  <span class="c1"># per-column statistics</span>
+</span><span id="line-7"><span class="n">viewer</span><span class="o">.</span><span class="n">parquet_files</span><span class="p">(</span><span class="s2">"labofsahil/LLM-Pricing-Data"</span><span class="p">)</span>  <span class="c1"># Parquet URLs, range-readable</span>
+</span><span id="line-8"><span class="n">viewer</span><span class="o">.</span><span class="n">croissant</span><span class="p">(</span><span class="s2">"labofsahil/LLM-Pricing-Data"</span><span class="p">)</span>  <span class="c1"># Croissant JSON-LD record</span>
 </span></code></pre></div>
 </div>
 </section>
@@ -335,7 +335,7 @@ For more search options, see the <a class="reference external" href="https://hug
 </section>
 </section>
 <section id="design-architecture">
-<span id="design--architecture"></span><h2>Design &amp; Architecture<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#design-architecture" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#design-architecture'">¶</a></h2>
+<h2>Design &amp; Architecture<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#design-architecture" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#design-architecture'">¶</a></h2>
 <section id="design-philosophy">
 <h3>Design Philosophy<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#design-philosophy" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#design-philosophy'">¶</a></h3>
 <p>This package is designed as a <strong>thin façade</strong> over the excellent <a class="reference external" href="https://github.com/huggingface/huggingface_hub" rel="nofollow noopener"><code class="docutils literal notranslate"><span class="pre">huggingface_hub</span></code><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a> and <a class="reference external" href="https://github.com/huggingface/datasets" rel="nofollow noopener"><code class="docutils literal notranslate"><span class="pre">datasets</span></code><svg fill="currentColor" height="1em" stroke="none" viewbox="0 96 960 960" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M188 868q-11-11-11-28t11-28l436-436H400q-17 0-28.5-11.5T360 336q0-17 11.5-28.5T400 296h320q17 0 28.5 11.5T760 336v320q0 17-11.5 28.5T720 696q-17 0-28.5-11.5T680 656V432L244 868q-11 11-28 11t-28-11Z"></path></svg></a> libraries. Rather than reinventing functionality, it provides a unified <code class="docutils literal notranslate"><span class="pre">Mapping</span></code> interface that wraps the most common operations, making them feel like native Python dictionary operations.</p>
@@ -474,7 +474,7 @@ For more search options, see the <a class="reference external" href="https://hug
 </section>
 </section>
 </section>
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-03 10:30 UTC from <a href="https://github.com/thorwhalen/hfdol/commit/c5ca0150b8b2781420cf5c3a050b1346389df7b4">c5ca015</a> (main) · hfdol 0.1.21 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-23 15:42 UTC from <a href="https://github.com/thorwhalen/hfdol/commit/6ad0cb974a1d05546935c4ad7ade2dec1880a2f2">6ad0cb9</a> (main) · hfdol 0.1.22 · <a href="about-this-build.html">about this build</a></p>
 </div></div><aside class="hidden text-sm xl:block" id="right-sidebar">
 <div class="sticky top-16 -mt-10 max-h-[calc(100vh-5rem)] h-full overflow-y-auto pt-6 space-y-2"><p class="font-medium">On this page</p>
 <ul>
@@ -536,7 +536,7 @@ For more search options, see the <a class="reference external" href="https://hug
 </div>
 </footer>
 </div>
-<script src="_static/documentation_options.js?v=b3d22ae5"></script>
+<script src="_static/documentation_options.js?v=842aa08f"></script>
 <script src="_static/doctools.js?v=fd6eb6e6"></script>
 <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="_static/clipboard.min.js?v=a7894cd8"></script>
