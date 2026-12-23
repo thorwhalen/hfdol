@@ -250,7 +250,7 @@ The beauty of this approach is that whether you're working with datasets, models
 - **Dictionary-style access**: `resource = hfdol.datasets[key]`, `model_path = hfdol.models[key]`
 - **Local listing**: `list(hfdol.datasets)`, `list(hfdol.models)` 
 - **Remote searching**: `hfdol.datasets.search(query)`, `hfdol.models.search(query)`
-- **Existence checking**: `key in hfdol.datasets`, `key in hfdol.models`
+- **Existence checking**: `key in hfdol.datasets`, `key in hfdol.models` check the local cache, without downloading (`hfdol.datasets[key]` downloads)
 
 This unified interface means you can switch between different types of HuggingFace resources without learning new APIs—it's all just dictionaries! And since they're singleton instances, they're always ready to use without any setup.
 
