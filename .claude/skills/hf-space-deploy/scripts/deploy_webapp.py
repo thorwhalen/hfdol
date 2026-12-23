@@ -20,8 +20,11 @@ from __future__ import annotations
 
 import argparse
 import pathlib
+import re
 import subprocess
 import sys
+from ipaddress import ip_address
+from urllib.parse import urlsplit
 
 from hfdol.deploy import (
     deploy_webapp,
@@ -29,6 +32,65 @@ from hfdol.deploy import (
     render_space_readme,
     stage_webapp,
 )
+
+
+def source_url(repo_dir: pathlib.Path) -> str | None:
+    """The web address of the repo's ``origin`` remote, without credentials; None if none."""
+    try:
+        remote = subprocess.run(
+            ["git", "-C", str(repo_dir), "remote", "get-url", "origin"],
+            capture_output=True, text=True, check=True,
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    scheme = "https"
+    scp = re.match(r"^[\w.-]+@([^:/@\[\]]+):(.+)$", remote)  # git@host:owner/repo
+    if scp:
+        host, path = scp.groups()
+        over_ssh = True
+    else:
+        parts = urlsplit(remote)
+        try:
+            port = parts.port
+        except ValueError:  # a malformed port
+            return None
+        given = parts.scheme.lower()
+        if given not in ("http", "https", "ssh", "git") or not parts.hostname:
+            return None
+        host = parts.hostname  # no user, password or token
+        over_ssh = given in ("ssh", "git")
+        if not over_ssh:
+            if ":" in host:
+                host = f"[{host}]"
+            if port and port != {"http": 80, "https": 443}[given]:
+                host, scheme = f"{host}:{port}", given
+        path = parts.path[1:] if over_ssh else parts.path  # ssh://host/owner/repo
+    if over_ssh and not _public_forge(host, path):
+        return None  # a private machine's name and paths stay off the public page
+    path = path.split("?")[0].split("#")[0].strip().strip("/")
+    path = path[: -len(".git")] if path.lower().endswith(".git") else path
+    return f"{scheme}://{host}/{path}" if path else None
+
+
+def _public_forge(host: str, path: str) -> bool:
+    """Whether an ssh remote looks like a hosted forge (a domain, an ``owner/repo``
+    path) rather than a machine of one's own (a bare name, an address, a full path)."""
+    try:
+        ip_address(host)
+        return False
+    except ValueError:
+        pass
+    return "." in host and not path.startswith(("/", "~"))
+
+
+def space_readme_body(title: str, *, repo_dir: pathlib.Path, package: str) -> str:
+    """The Space page: the title, the source repo (when it has a remote), the package."""
+    lines = [f"# {title}", ""]
+    source = source_url(repo_dir)
+    if source:
+        lines.append(f"- Source: {source}")
+    lines.append(f"- Package: https://pypi.org/project/{package}/")
+    return "\n".join(lines) + "\n"
 
 
 def build_ui(repo_dir: pathlib.Path) -> None:
@@ -105,7 +167,7 @@ def main() -> None:
         ),
         readme_text=render_space_readme(
             title=title,
-            body=f"# {title}\n\n- Source: (your GitHub repo)\n- Package: https://pypi.org/project/{args.package}/",
+            body=space_readme_body(title, repo_dir=repo_dir, package=args.package),
         ),
     )
 
