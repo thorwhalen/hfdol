@@ -198,458 +198,474 @@
 </span><span id="line-32">    <span class="n">space_info</span><span class="p">,</span>
 </span><span id="line-33">    <span class="n">paper_info</span><span class="p">,</span>
 </span><span id="line-34"><span class="p">)</span>
-</span><span id="line-35"><span class="kn">from</span><span class="w"> </span><span class="nn">huggingface_hub.hf_api</span><span class="w"> </span><span class="kn">import</span> <span class="n">DatasetInfo</span><span class="p">,</span> <span class="n">ModelInfo</span><span class="p">,</span> <span class="n">SpaceInfo</span><span class="p">,</span> <span class="n">PaperInfo</span>
-</span><span id="line-36">
+</span><span id="line-35"><span class="kn">from</span><span class="w"> </span><span class="nn">huggingface_hub.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">CacheNotFound</span>
+</span><span id="line-36"><span class="kn">from</span><span class="w"> </span><span class="nn">huggingface_hub.hf_api</span><span class="w"> </span><span class="kn">import</span> <span class="n">DatasetInfo</span><span class="p">,</span> <span class="n">ModelInfo</span><span class="p">,</span> <span class="n">SpaceInfo</span><span class="p">,</span> <span class="n">PaperInfo</span>
 </span><span id="line-37">
+</span><span id="line-38">
 <div class="viewcode-block" id="RepoType">
 <a class="viewcode-back" href="../../_autosummary/hfdol.base.html#hfdol.RepoType">[docs]</a>
-</span><span id="line-38"><span class="k">class</span><span class="w"> </span><span class="nc">RepoType</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">Enum</span><span class="p">):</span>
-</span><span id="line-39"><span class="w">    </span><span class="sd">"""Valid HuggingFace repository types."""</span>
-</span><span id="line-40">
-</span><span id="line-41">    <span class="n">DATASET</span> <span class="o">=</span> <span class="s2">"dataset"</span>
-</span><span id="line-42">    <span class="n">MODEL</span> <span class="o">=</span> <span class="s2">"model"</span>
-</span><span id="line-43">    <span class="n">SPACE</span> <span class="o">=</span> <span class="s2">"space"</span>
-</span><span id="line-44">    <span class="n">PAPER</span> <span class="o">=</span> <span class="s2">"paper"</span></div>
+</span><span id="line-39"><span class="k">class</span><span class="w"> </span><span class="nc">RepoType</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">Enum</span><span class="p">):</span>
+</span><span id="line-40"><span class="w">    </span><span class="sd">"""Valid HuggingFace repository types."""</span>
+</span><span id="line-41">
+</span><span id="line-42">    <span class="n">DATASET</span> <span class="o">=</span> <span class="s2">"dataset"</span>
+</span><span id="line-43">    <span class="n">MODEL</span> <span class="o">=</span> <span class="s2">"model"</span>
+</span><span id="line-44">    <span class="n">SPACE</span> <span class="o">=</span> <span class="s2">"space"</span>
+</span><span id="line-45">    <span class="n">PAPER</span> <span class="o">=</span> <span class="s2">"paper"</span></div>
 
-</span><span id="line-45">
 </span><span id="line-46">
-</span><span id="line-47"><span class="n">DFLT_SIZE_UNIT_BYTES</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1024</span><span class="o">**</span><span class="mi">3</span>  <span class="c1"># GiB</span>
-</span><span id="line-48"><span class="n">HFAPI_CONFIG</span> <span class="o">=</span> <span class="p">{}</span>
-</span><span id="line-49">
+</span><span id="line-47">
+</span><span id="line-48"><span class="n">DFLT_SIZE_UNIT_BYTES</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1024</span><span class="o">**</span><span class="mi">3</span>  <span class="c1"># GiB</span>
+</span><span id="line-49"><span class="n">HFAPI_CONFIG</span> <span class="o">=</span> <span class="p">{}</span>
 </span><span id="line-50">
+</span><span id="line-51">
 <div class="viewcode-block" id="sign_kwargs_with">
 <a class="viewcode-back" href="../../_autosummary/hfdol.base.html#hfdol.sign_kwargs_with">[docs]</a>
-</span><span id="line-51"><span class="k">def</span><span class="w"> </span><span class="nf">sign_kwargs_with</span><span class="p">(</span><span class="n">source_func</span><span class="p">,</span> <span class="n">first_arg_index</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
-</span><span id="line-52"><span class="w">    </span><span class="sd">"""</span>
-</span><span id="line-53"><span class="sd">    Minimal decorator to replace **kwargs with parameters from source_func.</span>
-</span><span id="line-54">
-</span><span id="line-55"><span class="sd">    :param source_func: Function whose parameters will be injected</span>
-</span><span id="line-56"><span class="sd">    :param first_arg_index: Index of first parameter to include from source (default 0)</span>
-</span><span id="line-57">
-</span><span id="line-58"><span class="sd">    &gt;&gt;&gt; def source(x=0, y=1, z=2): ...</span>
-</span><span id="line-59"><span class="sd">    &gt;&gt;&gt; @sign_kwargs_with(source)</span>
-</span><span id="line-60"><span class="sd">    ... def target(some, thing=None, **kwargs):</span>
-</span><span id="line-61"><span class="sd">    ...     pass</span>
-</span><span id="line-62"><span class="sd">    &gt;&gt;&gt; str(signature(target))</span>
-</span><span id="line-63"><span class="sd">    '(some, thing=None, *, x=0, y=1, z=2)'</span>
-</span><span id="line-64">
-</span><span id="line-65"><span class="sd">    &gt;&gt;&gt; @sign_kwargs_with(source, first_arg_index=1)</span>
-</span><span id="line-66"><span class="sd">    ... def target2(some, thing=None, **kwargs):</span>
-</span><span id="line-67"><span class="sd">    ...     pass</span>
-</span><span id="line-68"><span class="sd">    &gt;&gt;&gt; str(signature(target2))</span>
-</span><span id="line-69"><span class="sd">    '(some, thing=None, *, y=1, z=2)'</span>
-</span><span id="line-70"><span class="sd">    """</span>
-</span><span id="line-71">
-</span><span id="line-72">    <span class="k">def</span><span class="w"> </span><span class="nf">change_signature_of_variadic</span><span class="p">(</span><span class="n">target_func</span><span class="p">):</span>
-</span><span id="line-73">        <span class="n">target_sig</span> <span class="o">=</span> <span class="n">signature</span><span class="p">(</span><span class="n">target_func</span><span class="p">)</span>
-</span><span id="line-74">        <span class="n">source_sig</span> <span class="o">=</span> <span class="n">signature</span><span class="p">(</span><span class="n">source_func</span><span class="p">)</span>
-</span><span id="line-75">
-</span><span id="line-76">        <span class="c1"># Get target params without **kwargs</span>
-</span><span id="line-77">        <span class="n">target_params</span> <span class="o">=</span> <span class="p">[</span>
-</span><span id="line-78">            <span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">target_sig</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">kind</span> <span class="o">!=</span> <span class="n">Parameter</span><span class="o">.</span><span class="n">VAR_KEYWORD</span>
-</span><span id="line-79">        <span class="p">]</span>
-</span><span id="line-80">        <span class="n">target_names</span> <span class="o">=</span> <span class="p">{</span><span class="n">p</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">target_params</span><span class="p">}</span>
-</span><span id="line-81">
-</span><span id="line-82">        <span class="c1"># Get source params starting from first_arg_index</span>
-</span><span id="line-83">        <span class="n">source_params</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">source_sig</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">values</span><span class="p">())[</span><span class="n">first_arg_index</span><span class="p">:]</span>
-</span><span id="line-84">
-</span><span id="line-85">        <span class="c1"># Add source params not in target as keyword-only (preserve VAR_KEYWORD if present)</span>
-</span><span id="line-86">        <span class="n">new_params</span> <span class="o">=</span> <span class="n">target_params</span> <span class="o">+</span> <span class="p">[</span>
-</span><span id="line-87">            <span class="p">(</span>
-</span><span id="line-88">                <span class="n">p</span>
-</span><span id="line-89">                <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="n">Parameter</span><span class="o">.</span><span class="n">VAR_KEYWORD</span>
-</span><span id="line-90">                <span class="k">else</span> <span class="n">p</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">kind</span><span class="o">=</span><span class="n">Parameter</span><span class="o">.</span><span class="n">KEYWORD_ONLY</span><span class="p">)</span>
-</span><span id="line-91">            <span class="p">)</span>
-</span><span id="line-92">            <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">source_params</span>
-</span><span id="line-93">            <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">target_names</span>
-</span><span id="line-94">        <span class="p">]</span>
-</span><span id="line-95">
-</span><span id="line-96">        <span class="n">target_func</span><span class="o">.</span><span class="n">__signature__</span> <span class="o">=</span> <span class="n">Signature</span><span class="p">(</span><span class="n">new_params</span><span class="p">)</span>
-</span><span id="line-97">        <span class="k">return</span> <span class="n">target_func</span>
-</span><span id="line-98">
-</span><span id="line-99">    <span class="k">return</span> <span class="n">change_signature_of_variadic</span></div>
+</span><span id="line-52"><span class="k">def</span><span class="w"> </span><span class="nf">sign_kwargs_with</span><span class="p">(</span><span class="n">source_func</span><span class="p">,</span> <span class="n">first_arg_index</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+</span><span id="line-53"><span class="w">    </span><span class="sd">"""</span>
+</span><span id="line-54"><span class="sd">    Minimal decorator to replace **kwargs with parameters from source_func.</span>
+</span><span id="line-55">
+</span><span id="line-56"><span class="sd">    :param source_func: Function whose parameters will be injected</span>
+</span><span id="line-57"><span class="sd">    :param first_arg_index: Index of first parameter to include from source (default 0)</span>
+</span><span id="line-58">
+</span><span id="line-59"><span class="sd">    &gt;&gt;&gt; def source(x=0, y=1, z=2): ...</span>
+</span><span id="line-60"><span class="sd">    &gt;&gt;&gt; @sign_kwargs_with(source)</span>
+</span><span id="line-61"><span class="sd">    ... def target(some, thing=None, **kwargs):</span>
+</span><span id="line-62"><span class="sd">    ...     pass</span>
+</span><span id="line-63"><span class="sd">    &gt;&gt;&gt; str(signature(target))</span>
+</span><span id="line-64"><span class="sd">    '(some, thing=None, *, x=0, y=1, z=2)'</span>
+</span><span id="line-65">
+</span><span id="line-66"><span class="sd">    &gt;&gt;&gt; @sign_kwargs_with(source, first_arg_index=1)</span>
+</span><span id="line-67"><span class="sd">    ... def target2(some, thing=None, **kwargs):</span>
+</span><span id="line-68"><span class="sd">    ...     pass</span>
+</span><span id="line-69"><span class="sd">    &gt;&gt;&gt; str(signature(target2))</span>
+</span><span id="line-70"><span class="sd">    '(some, thing=None, *, y=1, z=2)'</span>
+</span><span id="line-71"><span class="sd">    """</span>
+</span><span id="line-72">
+</span><span id="line-73">    <span class="k">def</span><span class="w"> </span><span class="nf">change_signature_of_variadic</span><span class="p">(</span><span class="n">target_func</span><span class="p">):</span>
+</span><span id="line-74">        <span class="n">target_sig</span> <span class="o">=</span> <span class="n">signature</span><span class="p">(</span><span class="n">target_func</span><span class="p">)</span>
+</span><span id="line-75">        <span class="n">source_sig</span> <span class="o">=</span> <span class="n">signature</span><span class="p">(</span><span class="n">source_func</span><span class="p">)</span>
+</span><span id="line-76">
+</span><span id="line-77">        <span class="c1"># Get target params without **kwargs</span>
+</span><span id="line-78">        <span class="n">target_params</span> <span class="o">=</span> <span class="p">[</span>
+</span><span id="line-79">            <span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">target_sig</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">kind</span> <span class="o">!=</span> <span class="n">Parameter</span><span class="o">.</span><span class="n">VAR_KEYWORD</span>
+</span><span id="line-80">        <span class="p">]</span>
+</span><span id="line-81">        <span class="n">target_names</span> <span class="o">=</span> <span class="p">{</span><span class="n">p</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">target_params</span><span class="p">}</span>
+</span><span id="line-82">
+</span><span id="line-83">        <span class="c1"># Get source params starting from first_arg_index</span>
+</span><span id="line-84">        <span class="n">source_params</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">source_sig</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">values</span><span class="p">())[</span><span class="n">first_arg_index</span><span class="p">:]</span>
+</span><span id="line-85">
+</span><span id="line-86">        <span class="c1"># Add source params not in target as keyword-only (preserve VAR_KEYWORD if present)</span>
+</span><span id="line-87">        <span class="n">new_params</span> <span class="o">=</span> <span class="n">target_params</span> <span class="o">+</span> <span class="p">[</span>
+</span><span id="line-88">            <span class="p">(</span>
+</span><span id="line-89">                <span class="n">p</span>
+</span><span id="line-90">                <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="n">Parameter</span><span class="o">.</span><span class="n">VAR_KEYWORD</span>
+</span><span id="line-91">                <span class="k">else</span> <span class="n">p</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">kind</span><span class="o">=</span><span class="n">Parameter</span><span class="o">.</span><span class="n">KEYWORD_ONLY</span><span class="p">)</span>
+</span><span id="line-92">            <span class="p">)</span>
+</span><span id="line-93">            <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">source_params</span>
+</span><span id="line-94">            <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">target_names</span>
+</span><span id="line-95">        <span class="p">]</span>
+</span><span id="line-96">
+</span><span id="line-97">        <span class="n">target_func</span><span class="o">.</span><span class="n">__signature__</span> <span class="o">=</span> <span class="n">Signature</span><span class="p">(</span><span class="n">new_params</span><span class="p">)</span>
+</span><span id="line-98">        <span class="k">return</span> <span class="n">target_func</span>
+</span><span id="line-99">
+</span><span id="line-100">    <span class="k">return</span> <span class="n">change_signature_of_variadic</span></div>
 
-</span><span id="line-100">
 </span><span id="line-101">
-</span><span id="line-102"><span class="c1"># Note: Needs manual work since list_papers doesn't ressemble other list_* functions</span>
-</span><span id="line-103"><span class="k">def</span><span class="w"> </span><span class="nf">_list_papers</span><span class="p">(</span><span class="nb">filter</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">token</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
-</span><span id="line-104"><span class="w">    </span><span class="sd">"""</span>
-</span><span id="line-105"><span class="sd">    Wrapper to normalize list_papers interface to use 'filter' parameter like other search functions.</span>
-</span><span id="line-106"><span class="sd">    Note: list_papers only supports 'query' and 'token' parameters, so other kwargs are filtered out.</span>
-</span><span id="line-107"><span class="sd">    """</span>
-</span><span id="line-108">    <span class="k">return</span> <span class="n">list_papers</span><span class="p">(</span><span class="n">query</span><span class="o">=</span><span class="nb">filter</span><span class="p">,</span> <span class="n">token</span><span class="o">=</span><span class="n">token</span><span class="p">)</span>
-</span><span id="line-109">
+</span><span id="line-102">
+</span><span id="line-103"><span class="c1"># Note: Needs manual work since list_papers doesn't ressemble other list_* functions</span>
+</span><span id="line-104"><span class="k">def</span><span class="w"> </span><span class="nf">_list_papers</span><span class="p">(</span><span class="nb">filter</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">token</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+</span><span id="line-105"><span class="w">    </span><span class="sd">"""</span>
+</span><span id="line-106"><span class="sd">    Wrapper to normalize list_papers interface to use 'filter' parameter like other search functions.</span>
+</span><span id="line-107"><span class="sd">    Note: list_papers only supports 'query' and 'token' parameters, so other kwargs are filtered out.</span>
+</span><span id="line-108"><span class="sd">    """</span>
+</span><span id="line-109">    <span class="k">return</span> <span class="n">list_papers</span><span class="p">(</span><span class="n">query</span><span class="o">=</span><span class="nb">filter</span><span class="p">,</span> <span class="n">token</span><span class="o">=</span><span class="n">token</span><span class="p">)</span>
 </span><span id="line-110">
-</span><span id="line-111"><span class="c1"># Single Source of Truth for repo type configurations</span>
-</span><span id="line-112"><span class="n">repo_type_helpers</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span>
-</span><span id="line-113">    <span class="n">dataset</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span>
-</span><span id="line-114">        <span class="n">loader_func</span><span class="o">=</span><span class="n">load_dataset</span><span class="p">,</span>
-</span><span id="line-115">        <span class="n">search_func</span><span class="o">=</span><span class="n">list_datasets</span><span class="p">,</span>
-</span><span id="line-116">    <span class="p">),</span>
-</span><span id="line-117">    <span class="n">model</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span>
-</span><span id="line-118">        <span class="n">loader_func</span><span class="o">=</span><span class="n">snapshot_download</span><span class="p">,</span>
-</span><span id="line-119">        <span class="n">search_func</span><span class="o">=</span><span class="n">list_models</span><span class="p">,</span>
-</span><span id="line-120">    <span class="p">),</span>
-</span><span id="line-121">    <span class="n">space</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span>
-</span><span id="line-122">        <span class="n">loader_func</span><span class="o">=</span><span class="n">space_info</span><span class="p">,</span>
-</span><span id="line-123">        <span class="n">search_func</span><span class="o">=</span><span class="n">list_spaces</span><span class="p">,</span>
-</span><span id="line-124">    <span class="p">),</span>
-</span><span id="line-125">    <span class="n">paper</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span>
-</span><span id="line-126">        <span class="n">loader_func</span><span class="o">=</span><span class="n">paper_info</span><span class="p">,</span>
-</span><span id="line-127">        <span class="n">search_func</span><span class="o">=</span><span class="n">_list_papers</span><span class="p">,</span>
-</span><span id="line-128">    <span class="p">),</span>
-</span><span id="line-129"><span class="p">)</span>
-</span><span id="line-130">
+</span><span id="line-111">
+</span><span id="line-112"><span class="c1"># Single Source of Truth for repo type configurations</span>
+</span><span id="line-113"><span class="n">repo_type_helpers</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span>
+</span><span id="line-114">    <span class="n">dataset</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span>
+</span><span id="line-115">        <span class="n">loader_func</span><span class="o">=</span><span class="n">load_dataset</span><span class="p">,</span>
+</span><span id="line-116">        <span class="n">search_func</span><span class="o">=</span><span class="n">list_datasets</span><span class="p">,</span>
+</span><span id="line-117">    <span class="p">),</span>
+</span><span id="line-118">    <span class="n">model</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span>
+</span><span id="line-119">        <span class="n">loader_func</span><span class="o">=</span><span class="n">snapshot_download</span><span class="p">,</span>
+</span><span id="line-120">        <span class="n">search_func</span><span class="o">=</span><span class="n">list_models</span><span class="p">,</span>
+</span><span id="line-121">    <span class="p">),</span>
+</span><span id="line-122">    <span class="n">space</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span>
+</span><span id="line-123">        <span class="n">loader_func</span><span class="o">=</span><span class="n">space_info</span><span class="p">,</span>
+</span><span id="line-124">        <span class="n">search_func</span><span class="o">=</span><span class="n">list_spaces</span><span class="p">,</span>
+</span><span id="line-125">    <span class="p">),</span>
+</span><span id="line-126">    <span class="n">paper</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span>
+</span><span id="line-127">        <span class="n">loader_func</span><span class="o">=</span><span class="n">paper_info</span><span class="p">,</span>
+</span><span id="line-128">        <span class="n">search_func</span><span class="o">=</span><span class="n">_list_papers</span><span class="p">,</span>
+</span><span id="line-129">    <span class="p">),</span>
+</span><span id="line-130"><span class="p">)</span>
 </span><span id="line-131">
-</span><span id="line-132"><span class="c1"># Note: lru_cache brings HfApi instantiation from 300ns to 30ns.</span>
-</span><span id="line-133"><span class="c1">#   Not important, but _get_hf_api also centralizes configured instantiation.</span>
-</span><span id="line-134"><span class="nd">@lru_cache</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-</span><span id="line-135"><span class="k">def</span><span class="w"> </span><span class="nf">_get_hf_api</span><span class="p">():</span>
-</span><span id="line-136"><span class="w">    </span><span class="sd">""""""</span>
-</span><span id="line-137">    <span class="k">return</span> <span class="n">HfApi</span><span class="p">(</span><span class="o">**</span><span class="n">HFAPI_CONFIG</span><span class="p">)</span>
-</span><span id="line-138">
+</span><span id="line-132">
+</span><span id="line-133"><span class="c1"># Note: lru_cache brings HfApi instantiation from 300ns to 30ns.</span>
+</span><span id="line-134"><span class="c1">#   Not important, but _get_hf_api also centralizes configured instantiation.</span>
+</span><span id="line-135"><span class="nd">@lru_cache</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</span><span id="line-136"><span class="k">def</span><span class="w"> </span><span class="nf">_get_hf_api</span><span class="p">():</span>
+</span><span id="line-137"><span class="w">    </span><span class="sd">""""""</span>
+</span><span id="line-138">    <span class="k">return</span> <span class="n">HfApi</span><span class="p">(</span><span class="o">**</span><span class="n">HFAPI_CONFIG</span><span class="p">)</span>
 </span><span id="line-139">
-</span><span id="line-140"><span class="k">def</span><span class="w"> </span><span class="nf">ensure_id</span><span class="p">(</span><span class="n">obj</span><span class="p">):</span>
-</span><span id="line-141">    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="p">(</span><span class="n">DatasetInfo</span><span class="p">,</span> <span class="n">ModelInfo</span><span class="p">,</span> <span class="n">SpaceInfo</span><span class="p">,</span> <span class="n">PaperInfo</span><span class="p">)):</span>
-</span><span id="line-142">        <span class="k">return</span> <span class="n">obj</span><span class="o">.</span><span class="n">id</span>
-</span><span id="line-143">    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
-</span><span id="line-144">        <span class="k">return</span> <span class="n">obj</span>
-</span><span id="line-145">    <span class="k">else</span><span class="p">:</span>
-</span><span id="line-146">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Cannot ensure ID from object of type </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">obj</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</span><span id="line-147">
+</span><span id="line-140">
+</span><span id="line-141"><span class="k">def</span><span class="w"> </span><span class="nf">ensure_id</span><span class="p">(</span><span class="n">obj</span><span class="p">):</span>
+</span><span id="line-142">    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="p">(</span><span class="n">DatasetInfo</span><span class="p">,</span> <span class="n">ModelInfo</span><span class="p">,</span> <span class="n">SpaceInfo</span><span class="p">,</span> <span class="n">PaperInfo</span><span class="p">)):</span>
+</span><span id="line-143">        <span class="k">return</span> <span class="n">obj</span><span class="o">.</span><span class="n">id</span>
+</span><span id="line-144">    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+</span><span id="line-145">        <span class="k">return</span> <span class="n">obj</span>
+</span><span id="line-146">    <span class="k">else</span><span class="p">:</span>
+</span><span id="line-147">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Cannot ensure ID from object of type </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">obj</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </span><span id="line-148">
-</span><span id="line-149"><span class="k">def</span><span class="w"> </span><span class="nf">_leaf_key</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">):</span>
-</span><span id="line-150"><span class="w">    </span><span class="sd">"""The key as the innermost (leaf) store sees it, whatever wraps this instance.</span>
-</span><span id="line-151">
-</span><span id="line-152"><span class="sd">    ``HfMapping`` has no key transform of its own, so this is a no-op unless the</span>
-</span><span id="line-153"><span class="sd">    instance is wrapped with a ``dol`` key codec (``wrap_kvs``, ``KeyCodecs.prefixed``,</span>
-</span><span id="line-154"><span class="sd">    ...) -- in which case ``__getitem__`` already resolves keys correctly (dunders are</span>
-</span><span id="line-155"><span class="sd">    delegated by construction), but a non-dunder method like ``get_size`` would</span>
-</span><span id="line-156"><span class="sd">    otherwise receive the outer, unmapped key. See thorwhalen/hfdol#2.</span>
-</span><span id="line-157">
-</span><span id="line-158"><span class="sd">    ``dol`` is deliberately not a hard dependency of this package (nothing else here</span>
-</span><span id="line-159"><span class="sd">    needs it): the import is lazy and any failure -- missing package, or an</span>
-</span><span id="line-160"><span class="sd">    unrelated-enough ``dol`` version -- falls back to returning ``key`` unchanged,</span>
-</span><span id="line-161"><span class="sd">    which is exactly the correct behavior for the unwrapped case.</span>
-</span><span id="line-162"><span class="sd">    """</span>
-</span><span id="line-163">    <span class="n">key</span> <span class="o">=</span> <span class="n">ensure_id</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
-</span><span id="line-164">    <span class="k">try</span><span class="p">:</span>
-</span><span id="line-165">        <span class="kn">from</span><span class="w"> </span><span class="nn">dol</span><span class="w"> </span><span class="kn">import</span> <span class="n">wrapped_self</span><span class="p">,</span> <span class="n">inner_most_key</span>
-</span><span id="line-166">
-</span><span id="line-167">        <span class="n">resolved</span> <span class="o">=</span> <span class="n">inner_most_key</span><span class="p">(</span><span class="n">wrapped_self</span><span class="p">(</span><span class="bp">self</span><span class="p">),</span> <span class="n">key</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
-</span><span id="line-168">    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
-</span><span id="line-169">        <span class="k">return</span> <span class="n">key</span>
-</span><span id="line-170">    <span class="c1"># `resolved` is None both when nothing wraps `self` and when a layer's</span>
-</span><span id="line-171">    <span class="c1"># `_id_of_key` legitimately returns None -- neither should override `key`.</span>
-</span><span id="line-172">    <span class="k">return</span> <span class="n">resolved</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">resolved</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="n">key</span>
-</span><span id="line-173">
+</span><span id="line-149">
+</span><span id="line-150"><span class="k">def</span><span class="w"> </span><span class="nf">_leaf_key</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">):</span>
+</span><span id="line-151"><span class="w">    </span><span class="sd">"""The key as the innermost (leaf) store sees it, whatever wraps this instance.</span>
+</span><span id="line-152">
+</span><span id="line-153"><span class="sd">    ``HfMapping`` has no key transform of its own, so this is a no-op unless the</span>
+</span><span id="line-154"><span class="sd">    instance is wrapped with a ``dol`` key codec (``wrap_kvs``, ``KeyCodecs.prefixed``,</span>
+</span><span id="line-155"><span class="sd">    ...) -- in which case ``__getitem__`` already resolves keys correctly (dunders are</span>
+</span><span id="line-156"><span class="sd">    delegated by construction), but a non-dunder method like ``get_size`` would</span>
+</span><span id="line-157"><span class="sd">    otherwise receive the outer, unmapped key. See thorwhalen/hfdol#2.</span>
+</span><span id="line-158">
+</span><span id="line-159"><span class="sd">    ``dol`` is deliberately not a hard dependency of this package (nothing else here</span>
+</span><span id="line-160"><span class="sd">    needs it): the import is lazy and any failure -- missing package, or an</span>
+</span><span id="line-161"><span class="sd">    unrelated-enough ``dol`` version -- falls back to returning ``key`` unchanged,</span>
+</span><span id="line-162"><span class="sd">    which is exactly the correct behavior for the unwrapped case.</span>
+</span><span id="line-163"><span class="sd">    """</span>
+</span><span id="line-164">    <span class="n">key</span> <span class="o">=</span> <span class="n">ensure_id</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+</span><span id="line-165">    <span class="k">try</span><span class="p">:</span>
+</span><span id="line-166">        <span class="kn">from</span><span class="w"> </span><span class="nn">dol</span><span class="w"> </span><span class="kn">import</span> <span class="n">wrapped_self</span><span class="p">,</span> <span class="n">inner_most_key</span>
+</span><span id="line-167">
+</span><span id="line-168">        <span class="n">resolved</span> <span class="o">=</span> <span class="n">inner_most_key</span><span class="p">(</span><span class="n">wrapped_self</span><span class="p">(</span><span class="bp">self</span><span class="p">),</span> <span class="n">key</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</span><span id="line-169">    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+</span><span id="line-170">        <span class="k">return</span> <span class="n">key</span>
+</span><span id="line-171">    <span class="c1"># `resolved` is None both when nothing wraps `self` and when a layer's</span>
+</span><span id="line-172">    <span class="c1"># `_id_of_key` legitimately returns None -- neither should override `key`.</span>
+</span><span id="line-173">    <span class="k">return</span> <span class="n">resolved</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">resolved</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="n">key</span>
 </span><span id="line-174">
+</span><span id="line-175">
 <div class="viewcode-block" id="get_size">
 <a class="viewcode-back" href="../../_autosummary/hfdol.base.html#hfdol.get_size">[docs]</a>
-</span><span id="line-175"><span class="k">def</span><span class="w"> </span><span class="nf">get_size</span><span class="p">(</span>
-</span><span id="line-176">    <span class="n">repo_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">unit_bytes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DFLT_SIZE_UNIT_BYTES</span><span class="p">,</span> <span class="n">repo_type</span><span class="p">:</span> <span class="n">RepoType</span>
-</span><span id="line-177"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-</span><span id="line-178"><span class="w">    </span><span class="sd">"""</span>
-</span><span id="line-179"><span class="sd">    Calculates the total size of a Hugging Face repository (model, dataset, or space) in GiB.</span>
-</span><span id="line-180">
-</span><span id="line-181"><span class="sd">    Args:</span>
-</span><span id="line-182"><span class="sd">        repo_id (str): The ID of the repository (e.g., "bert-base-uncased", "MMMU/MMMU", or "spaces/gradio/chatbot").</span>
-</span><span id="line-183"><span class="sd">        unit_bytes (int): Number of bytes in the desired unit. Default is 1024**3 for GiB. For bytes, enter 1.</span>
-</span><span id="line-184"><span class="sd">        repo_type (RepoType): Type of repository ("model", "dataset", "space"). Required parameter.</span>
-</span><span id="line-185"><span class="sd">                        Papers don't have file sizes, so they're not supported.</span>
-</span><span id="line-186">
-</span><span id="line-187"><span class="sd">    Returns:</span>
-</span><span id="line-188"><span class="sd">        float: The total repository size in the specified unit.</span>
-</span><span id="line-189">
-</span><span id="line-190"><span class="sd">    Raises:</span>
-</span><span id="line-191"><span class="sd">        ValueError: If repo_type is "paper" (papers don't have file sizes) or if repo_type is invalid.</span>
-</span><span id="line-192"><span class="sd">    """</span>
-</span><span id="line-193">    <span class="c1"># Convert enum to string if needed</span>
-</span><span id="line-194">    <span class="n">repo_type_str</span> <span class="o">=</span> <span class="n">repo_type</span><span class="o">.</span><span class="n">value</span> <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">repo_type</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">)</span> <span class="k">else</span> <span class="nb">str</span><span class="p">(</span><span class="n">repo_type</span><span class="p">)</span>
-</span><span id="line-195">
-</span><span id="line-196">    <span class="k">if</span> <span class="n">repo_type_str</span> <span class="o">==</span> <span class="s2">"paper"</span><span class="p">:</span>
-</span><span id="line-197">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Papers don't have file sizes - they are metadata objects"</span><span class="p">)</span>
-</span><span id="line-198">
-</span><span id="line-199">    <span class="k">if</span> <span class="n">repo_type_str</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">repo_type_helpers</span><span class="p">:</span>
-</span><span id="line-200">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-</span><span id="line-201">            <span class="sa">f</span><span class="s2">"Invalid repo_type: </span><span class="si">{</span><span class="n">repo_type_str</span><span class="si">}</span><span class="s2">. Must be one of: </span><span class="si">{</span><span class="nb">list</span><span class="p">(</span><span class="n">repo_type_helpers</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span><span class="si">}</span><span class="s2">"</span>
-</span><span id="line-202">        <span class="p">)</span>
-</span><span id="line-203">
-</span><span id="line-204">    <span class="n">api</span> <span class="o">=</span> <span class="n">_get_hf_api</span><span class="p">()</span>
-</span><span id="line-205">    <span class="n">repo_id</span> <span class="o">=</span> <span class="n">ensure_id</span><span class="p">(</span><span class="n">repo_id</span><span class="p">)</span>
-</span><span id="line-206">
-</span><span id="line-207">    <span class="c1"># Use repo_type directly based on validation</span>
-</span><span id="line-208">    <span class="k">if</span> <span class="n">repo_type_str</span> <span class="o">==</span> <span class="s2">"model"</span><span class="p">:</span>
-</span><span id="line-209">        <span class="n">info</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">model_info</span><span class="p">(</span><span class="n">repo_id</span><span class="o">=</span><span class="n">repo_id</span><span class="p">,</span> <span class="n">files_metadata</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span id="line-210">    <span class="k">elif</span> <span class="n">repo_type_str</span> <span class="o">==</span> <span class="s2">"dataset"</span><span class="p">:</span>
-</span><span id="line-211">        <span class="n">info</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">dataset_info</span><span class="p">(</span><span class="n">repo_id</span><span class="o">=</span><span class="n">repo_id</span><span class="p">,</span> <span class="n">files_metadata</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span id="line-212">    <span class="k">elif</span> <span class="n">repo_type_str</span> <span class="o">==</span> <span class="s2">"space"</span><span class="p">:</span>
-</span><span id="line-213">        <span class="n">info</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">space_info</span><span class="p">(</span><span class="n">repo_id</span><span class="o">=</span><span class="n">repo_id</span><span class="p">,</span> <span class="n">files_metadata</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span id="line-214">
-</span><span id="line-215">    <span class="n">is_not_none</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="n">s</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-</span><span id="line-216">    <span class="n">total_size_bytes</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span>
-</span><span id="line-217">        <span class="nb">filter</span><span class="p">(</span><span class="n">is_not_none</span><span class="p">,</span> <span class="p">(</span><span class="n">sibling</span><span class="o">.</span><span class="n">size</span> <span class="k">for</span> <span class="n">sibling</span> <span class="ow">in</span> <span class="n">info</span><span class="o">.</span><span class="n">siblings</span><span class="p">))</span>
-</span><span id="line-218">    <span class="p">)</span>
-</span><span id="line-219">    <span class="k">return</span> <span class="n">total_size_bytes</span> <span class="o">/</span> <span class="n">unit_bytes</span></div>
+</span><span id="line-176"><span class="k">def</span><span class="w"> </span><span class="nf">get_size</span><span class="p">(</span>
+</span><span id="line-177">    <span class="n">repo_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">unit_bytes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DFLT_SIZE_UNIT_BYTES</span><span class="p">,</span> <span class="n">repo_type</span><span class="p">:</span> <span class="n">RepoType</span>
+</span><span id="line-178"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+</span><span id="line-179"><span class="w">    </span><span class="sd">"""</span>
+</span><span id="line-180"><span class="sd">    Calculates the total size of a Hugging Face repository (model, dataset, or space) in GiB.</span>
+</span><span id="line-181">
+</span><span id="line-182"><span class="sd">    Args:</span>
+</span><span id="line-183"><span class="sd">        repo_id (str): The ID of the repository (e.g., "bert-base-uncased", "MMMU/MMMU", or "spaces/gradio/chatbot").</span>
+</span><span id="line-184"><span class="sd">        unit_bytes (int): Number of bytes in the desired unit. Default is 1024**3 for GiB. For bytes, enter 1.</span>
+</span><span id="line-185"><span class="sd">        repo_type (RepoType): Type of repository ("model", "dataset", "space"). Required parameter.</span>
+</span><span id="line-186"><span class="sd">                        Papers don't have file sizes, so they're not supported.</span>
+</span><span id="line-187">
+</span><span id="line-188"><span class="sd">    Returns:</span>
+</span><span id="line-189"><span class="sd">        float: The total repository size in the specified unit.</span>
+</span><span id="line-190">
+</span><span id="line-191"><span class="sd">    Raises:</span>
+</span><span id="line-192"><span class="sd">        ValueError: If repo_type is "paper" (papers don't have file sizes) or if repo_type is invalid.</span>
+</span><span id="line-193"><span class="sd">    """</span>
+</span><span id="line-194">    <span class="c1"># Convert enum to string if needed</span>
+</span><span id="line-195">    <span class="n">repo_type_str</span> <span class="o">=</span> <span class="n">repo_type</span><span class="o">.</span><span class="n">value</span> <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">repo_type</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">)</span> <span class="k">else</span> <span class="nb">str</span><span class="p">(</span><span class="n">repo_type</span><span class="p">)</span>
+</span><span id="line-196">
+</span><span id="line-197">    <span class="k">if</span> <span class="n">repo_type_str</span> <span class="o">==</span> <span class="s2">"paper"</span><span class="p">:</span>
+</span><span id="line-198">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Papers don't have file sizes - they are metadata objects"</span><span class="p">)</span>
+</span><span id="line-199">
+</span><span id="line-200">    <span class="k">if</span> <span class="n">repo_type_str</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">repo_type_helpers</span><span class="p">:</span>
+</span><span id="line-201">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+</span><span id="line-202">            <span class="sa">f</span><span class="s2">"Invalid repo_type: </span><span class="si">{</span><span class="n">repo_type_str</span><span class="si">}</span><span class="s2">. Must be one of: </span><span class="si">{</span><span class="nb">list</span><span class="p">(</span><span class="n">repo_type_helpers</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span><span class="si">}</span><span class="s2">"</span>
+</span><span id="line-203">        <span class="p">)</span>
+</span><span id="line-204">
+</span><span id="line-205">    <span class="n">api</span> <span class="o">=</span> <span class="n">_get_hf_api</span><span class="p">()</span>
+</span><span id="line-206">    <span class="n">repo_id</span> <span class="o">=</span> <span class="n">ensure_id</span><span class="p">(</span><span class="n">repo_id</span><span class="p">)</span>
+</span><span id="line-207">
+</span><span id="line-208">    <span class="c1"># Use repo_type directly based on validation</span>
+</span><span id="line-209">    <span class="k">if</span> <span class="n">repo_type_str</span> <span class="o">==</span> <span class="s2">"model"</span><span class="p">:</span>
+</span><span id="line-210">        <span class="n">info</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">model_info</span><span class="p">(</span><span class="n">repo_id</span><span class="o">=</span><span class="n">repo_id</span><span class="p">,</span> <span class="n">files_metadata</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="line-211">    <span class="k">elif</span> <span class="n">repo_type_str</span> <span class="o">==</span> <span class="s2">"dataset"</span><span class="p">:</span>
+</span><span id="line-212">        <span class="n">info</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">dataset_info</span><span class="p">(</span><span class="n">repo_id</span><span class="o">=</span><span class="n">repo_id</span><span class="p">,</span> <span class="n">files_metadata</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="line-213">    <span class="k">elif</span> <span class="n">repo_type_str</span> <span class="o">==</span> <span class="s2">"space"</span><span class="p">:</span>
+</span><span id="line-214">        <span class="n">info</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">space_info</span><span class="p">(</span><span class="n">repo_id</span><span class="o">=</span><span class="n">repo_id</span><span class="p">,</span> <span class="n">files_metadata</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="line-215">
+</span><span id="line-216">    <span class="n">is_not_none</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="n">s</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+</span><span id="line-217">    <span class="n">total_size_bytes</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span>
+</span><span id="line-218">        <span class="nb">filter</span><span class="p">(</span><span class="n">is_not_none</span><span class="p">,</span> <span class="p">(</span><span class="n">sibling</span><span class="o">.</span><span class="n">size</span> <span class="k">for</span> <span class="n">sibling</span> <span class="ow">in</span> <span class="n">info</span><span class="o">.</span><span class="n">siblings</span><span class="p">))</span>
+</span><span id="line-219">    <span class="p">)</span>
+</span><span id="line-220">    <span class="k">return</span> <span class="n">total_size_bytes</span> <span class="o">/</span> <span class="n">unit_bytes</span></div>
 
-</span><span id="line-220">
 </span><span id="line-221">
-</span><span id="line-222"><span class="k">def</span><span class="w"> </span><span class="nf">ensure_dir</span><span class="p">(</span><span class="n">dirpath</span><span class="p">):</span>
-</span><span id="line-223">    <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isdir</span><span class="p">(</span><span class="n">dirpath</span><span class="p">):</span>
-</span><span id="line-224">        <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">dirpath</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span id="line-225">    <span class="k">return</span> <span class="n">dirpath</span>
-</span><span id="line-226">
+</span><span id="line-222">
+</span><span id="line-223"><span class="k">def</span><span class="w"> </span><span class="nf">ensure_dir</span><span class="p">(</span><span class="n">dirpath</span><span class="p">):</span>
+</span><span id="line-224">    <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isdir</span><span class="p">(</span><span class="n">dirpath</span><span class="p">):</span>
+</span><span id="line-225">        <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">dirpath</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="line-226">    <span class="k">return</span> <span class="n">dirpath</span>
 </span><span id="line-227">
+</span><span id="line-228">
 <div class="viewcode-block" id="list_local_repos">
 <a class="viewcode-back" href="../../_autosummary/hfdol.base.html#hfdol.list_local_repos">[docs]</a>
-</span><span id="line-228"><span class="k">def</span><span class="w"> </span><span class="nf">list_local_repos</span><span class="p">(</span><span class="n">repo_type</span><span class="p">):</span>
-</span><span id="line-229"><span class="w">    </span><span class="sd">"""</span>
-</span><span id="line-230"><span class="sd">    Dynamically list locally cached repositories of a given type using scan_cache_dir.</span>
-</span><span id="line-231">
-</span><span id="line-232"><span class="sd">    Args:</span>
-</span><span id="line-233"><span class="sd">        repo_type (str): The type of repository ("dataset", "model", "space", or "paper").</span>
-</span><span id="line-234">
-</span><span id="line-235"><span class="sd">    Returns:</span>
-</span><span id="line-236"><span class="sd">        list: A list of repo IDs for repositories of the specified type.</span>
-</span><span id="line-237"><span class="sd">    """</span>
-</span><span id="line-238">    <span class="n">cache_info</span> <span class="o">=</span> <span class="n">scan_cache_dir</span><span class="p">()</span>
-</span><span id="line-239">    <span class="k">return</span> <span class="p">[</span><span class="n">repo</span><span class="o">.</span><span class="n">repo_id</span> <span class="k">for</span> <span class="n">repo</span> <span class="ow">in</span> <span class="n">cache_info</span><span class="o">.</span><span class="n">repos</span> <span class="k">if</span> <span class="n">repo</span><span class="o">.</span><span class="n">repo_type</span> <span class="o">==</span> <span class="n">repo_type</span><span class="p">]</span></div>
+</span><span id="line-229"><span class="k">def</span><span class="w"> </span><span class="nf">list_local_repos</span><span class="p">(</span><span class="n">repo_type</span><span class="p">):</span>
+</span><span id="line-230"><span class="w">    </span><span class="sd">"""</span>
+</span><span id="line-231"><span class="sd">    Dynamically list locally cached repositories of a given type using scan_cache_dir.</span>
+</span><span id="line-232">
+</span><span id="line-233"><span class="sd">    Args:</span>
+</span><span id="line-234"><span class="sd">        repo_type (str): The type of repository ("dataset", "model", "space", or "paper").</span>
+</span><span id="line-235">
+</span><span id="line-236"><span class="sd">    Returns:</span>
+</span><span id="line-237"><span class="sd">        list: A list of repo IDs for repositories of the specified type.</span>
+</span><span id="line-238"><span class="sd">    """</span>
+</span><span id="line-239">    <span class="k">try</span><span class="p">:</span>
+</span><span id="line-240">        <span class="n">cache_info</span> <span class="o">=</span> <span class="n">scan_cache_dir</span><span class="p">()</span>
+</span><span id="line-241">    <span class="k">except</span> <span class="n">CacheNotFound</span><span class="p">:</span>  <span class="c1"># nothing downloaded yet</span>
+</span><span id="line-242">        <span class="k">return</span> <span class="p">[]</span>
+</span><span id="line-243">    <span class="k">return</span> <span class="p">[</span><span class="n">repo</span><span class="o">.</span><span class="n">repo_id</span> <span class="k">for</span> <span class="n">repo</span> <span class="ow">in</span> <span class="n">cache_info</span><span class="o">.</span><span class="n">repos</span> <span class="k">if</span> <span class="n">repo</span><span class="o">.</span><span class="n">repo_type</span> <span class="o">==</span> <span class="n">repo_type</span><span class="p">]</span></div>
 
-</span><span id="line-240">
-</span><span id="line-241">
-</span><span id="line-242"><span class="k">def</span><span class="w"> </span><span class="nf">_create_search_method</span><span class="p">(</span><span class="n">search_func</span><span class="p">):</span>
-</span><span id="line-243"><span class="w">    </span><span class="sd">"""Create a search method with the signature of the given search_func."""</span>
 </span><span id="line-244">
-</span><span id="line-245">    <span class="nd">@sign_kwargs_with</span><span class="p">(</span><span class="n">search_func</span><span class="p">)</span>
-</span><span id="line-246">    <span class="k">def</span><span class="w"> </span><span class="nf">search</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="nb">filter</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
-</span><span id="line-247"><span class="w">        </span><span class="sd">"""</span>
-</span><span id="line-248"><span class="sd">        Search for remote repositories that match the query.</span>
-</span><span id="line-249">
-</span><span id="line-250"><span class="sd">        Args:</span>
-</span><span id="line-251"><span class="sd">            filter: Search query string.</span>
-</span><span id="line-252"><span class="sd">            **kwargs: Additional search parameters. For details, see below.</span>
+</span><span id="line-245">
+</span><span id="line-246"><span class="k">def</span><span class="w"> </span><span class="nf">_create_search_method</span><span class="p">(</span><span class="n">search_func</span><span class="p">):</span>
+</span><span id="line-247"><span class="w">    </span><span class="sd">"""Create a search method with the signature of the given search_func."""</span>
+</span><span id="line-248">
+</span><span id="line-249">    <span class="nd">@sign_kwargs_with</span><span class="p">(</span><span class="n">search_func</span><span class="p">)</span>
+</span><span id="line-250">    <span class="k">def</span><span class="w"> </span><span class="nf">search</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="nb">filter</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+</span><span id="line-251"><span class="w">        </span><span class="sd">"""</span>
+</span><span id="line-252"><span class="sd">        Search for remote repositories that match the query.</span>
 </span><span id="line-253">
-</span><span id="line-254"><span class="sd">        Returns:</span>
-</span><span id="line-255"><span class="sd">            Generator of repository info objects.</span>
-</span><span id="line-256">
-</span><span id="line-257"><span class="sd">        For documentation on search params you can use in `**kwargs`, see:</span>
-</span><span id="line-258"><span class="sd">        - datasets: https://huggingface.co/docs/huggingface_hub/package_reference/hf_api#huggingface_hub.HfApi.list_datasets</span>
-</span><span id="line-259"><span class="sd">        - models: https://huggingface.co/docs/huggingface_hub/package_reference/hf_api#huggingface_hub.HfApi.list_models</span>
-</span><span id="line-260"><span class="sd">        - spaces: https://huggingface.co/docs/huggingface_hub/package_reference/hf_api#huggingface_hub.HfApi.list_spaces</span>
-</span><span id="line-261"><span class="sd">        - papers: https://huggingface.co/docs/huggingface_hub/package_reference/hf_api#huggingface_hub.HfApi.list_papers</span>
-</span><span id="line-262"><span class="sd">        """</span>
-</span><span id="line-263">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">search_func</span><span class="p">(</span><span class="nb">filter</span><span class="o">=</span><span class="nb">filter</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-</span><span id="line-264">
-</span><span id="line-265">    <span class="k">return</span> <span class="n">search</span>
-</span><span id="line-266">
-</span><span id="line-267">
+</span><span id="line-254"><span class="sd">        Args:</span>
+</span><span id="line-255"><span class="sd">            filter: Search query string.</span>
+</span><span id="line-256"><span class="sd">            **kwargs: Additional search parameters. For details, see below.</span>
+</span><span id="line-257">
+</span><span id="line-258"><span class="sd">        Returns:</span>
+</span><span id="line-259"><span class="sd">            Generator of repository info objects.</span>
+</span><span id="line-260">
+</span><span id="line-261"><span class="sd">        For documentation on search params you can use in `**kwargs`, see:</span>
+</span><span id="line-262"><span class="sd">        - datasets: https://huggingface.co/docs/huggingface_hub/package_reference/hf_api#huggingface_hub.HfApi.list_datasets</span>
+</span><span id="line-263"><span class="sd">        - models: https://huggingface.co/docs/huggingface_hub/package_reference/hf_api#huggingface_hub.HfApi.list_models</span>
+</span><span id="line-264"><span class="sd">        - spaces: https://huggingface.co/docs/huggingface_hub/package_reference/hf_api#huggingface_hub.HfApi.list_spaces</span>
+</span><span id="line-265"><span class="sd">        - papers: https://huggingface.co/docs/huggingface_hub/package_reference/hf_api#huggingface_hub.HfApi.list_papers</span>
+</span><span id="line-266"><span class="sd">        """</span>
+</span><span id="line-267">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">search_func</span><span class="p">(</span><span class="nb">filter</span><span class="o">=</span><span class="nb">filter</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</span><span id="line-268">
+</span><span id="line-269">    <span class="k">return</span> <span class="n">search</span>
+</span><span id="line-270">
+</span><span id="line-271">
 <div class="viewcode-block" id="HfMapping">
 <a class="viewcode-back" href="../../_autosummary/hfdol.base.html#hfdol.HfMapping">[docs]</a>
-</span><span id="line-268"><span class="k">class</span><span class="w"> </span><span class="nc">HfMapping</span><span class="p">(</span><span class="n">Mapping</span><span class="p">):</span>
-</span><span id="line-269"><span class="w">    </span><span class="sd">"""</span>
-</span><span id="line-270"><span class="sd">    Abstract base class for HuggingFace Mappings.</span>
-</span><span id="line-271">
-</span><span id="line-272"><span class="sd">    This class provides common functionality for datasets, models, spaces, and papers,</span>
-</span><span id="line-273"><span class="sd">    parameterized by repo_type which determines loader_func and search_func.</span>
-</span><span id="line-274">
-</span><span id="line-275"><span class="sd">    Can be used in two ways:</span>
-</span><span id="line-276"><span class="sd">    1. Via subclasses (HfDatasets, HfModels, etc.) for common types - best UX</span>
-</span><span id="line-277"><span class="sd">    2. Via direct parameterization for less common types or dynamic use</span>
-</span><span id="line-278"><span class="sd">    """</span>
-</span><span id="line-279">
-</span><span id="line-280">    <span class="n">repo_type</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># To be overridden in subclasses</span>
-</span><span id="line-281">
-</span><span id="line-282">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">repo_type</span><span class="p">:</span> <span class="n">RepoType</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
-</span><span id="line-283">        <span class="c1"># Support both parameterized usage and subclass usage</span>
-</span><span id="line-284">        <span class="k">if</span> <span class="n">repo_type</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-285">            <span class="c1"># Convert enum to string value or use string directly</span>
-</span><span id="line-286">            <span class="bp">self</span><span class="o">.</span><span class="n">repo_type</span> <span class="o">=</span> <span class="p">(</span>
-</span><span id="line-287">                <span class="n">repo_type</span><span class="o">.</span><span class="n">value</span> <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">repo_type</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">)</span> <span class="k">else</span> <span class="nb">str</span><span class="p">(</span><span class="n">repo_type</span><span class="p">)</span>
-</span><span id="line-288">            <span class="p">)</span>
-</span><span id="line-289">        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">repo_type</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-290">            <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span>
-</span><span id="line-291">                <span class="s2">"repo_type must be defined in subclass or passed to constructor"</span>
+</span><span id="line-272"><span class="k">class</span><span class="w"> </span><span class="nc">HfMapping</span><span class="p">(</span><span class="n">Mapping</span><span class="p">):</span>
+</span><span id="line-273"><span class="w">    </span><span class="sd">"""</span>
+</span><span id="line-274"><span class="sd">    Abstract base class for HuggingFace Mappings.</span>
+</span><span id="line-275">
+</span><span id="line-276"><span class="sd">    This class provides common functionality for datasets, models, spaces, and papers,</span>
+</span><span id="line-277"><span class="sd">    parameterized by repo_type which determines loader_func and search_func.</span>
+</span><span id="line-278">
+</span><span id="line-279"><span class="sd">    Can be used in two ways:</span>
+</span><span id="line-280"><span class="sd">    1. Via subclasses (HfDatasets, HfModels, etc.) for common types - best UX</span>
+</span><span id="line-281"><span class="sd">    2. Via direct parameterization for less common types or dynamic use</span>
+</span><span id="line-282"><span class="sd">    """</span>
+</span><span id="line-283">
+</span><span id="line-284">    <span class="n">repo_type</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># To be overridden in subclasses</span>
+</span><span id="line-285">
+</span><span id="line-286">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">repo_type</span><span class="p">:</span> <span class="n">RepoType</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+</span><span id="line-287">        <span class="c1"># Support both parameterized usage and subclass usage</span>
+</span><span id="line-288">        <span class="k">if</span> <span class="n">repo_type</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-289">            <span class="c1"># Convert enum to string value or use string directly</span>
+</span><span id="line-290">            <span class="bp">self</span><span class="o">.</span><span class="n">repo_type</span> <span class="o">=</span> <span class="p">(</span>
+</span><span id="line-291">                <span class="n">repo_type</span><span class="o">.</span><span class="n">value</span> <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">repo_type</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">)</span> <span class="k">else</span> <span class="nb">str</span><span class="p">(</span><span class="n">repo_type</span><span class="p">)</span>
 </span><span id="line-292">            <span class="p">)</span>
-</span><span id="line-293">        <span class="k">else</span><span class="p">:</span>
-</span><span id="line-294">            <span class="c1"># Convert class attribute enum to string if needed</span>
-</span><span id="line-295">            <span class="bp">self</span><span class="o">.</span><span class="n">repo_type</span> <span class="o">=</span> <span class="p">(</span>
-</span><span id="line-296">                <span class="bp">self</span><span class="o">.</span><span class="n">repo_type</span><span class="o">.</span><span class="n">value</span>
-</span><span id="line-297">                <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">repo_type</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">)</span>
-</span><span id="line-298">                <span class="k">else</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">repo_type</span><span class="p">)</span>
-</span><span id="line-299">            <span class="p">)</span>
-</span><span id="line-300">
-</span><span id="line-301">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">repo_type</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">repo_type_helpers</span><span class="p">:</span>
-</span><span id="line-302">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unsupported repo_type: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">repo_type</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</span><span id="line-303">
-</span><span id="line-304">        <span class="c1"># Get configuration from SSOT</span>
-</span><span id="line-305">        <span class="n">config</span> <span class="o">=</span> <span class="n">repo_type_helpers</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">repo_type</span><span class="p">]</span>
-</span><span id="line-306">        <span class="bp">self</span><span class="o">.</span><span class="n">loader_func</span> <span class="o">=</span> <span class="nb">staticmethod</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s2">"loader_func"</span><span class="p">])</span>
-</span><span id="line-307">        <span class="bp">self</span><span class="o">.</span><span class="n">search_func</span> <span class="o">=</span> <span class="nb">staticmethod</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s2">"search_func"</span><span class="p">])</span>
-</span><span id="line-308">
-</span><span id="line-309">        <span class="c1"># Create search method with correct signature and bind it to this instance</span>
-</span><span id="line-310">        <span class="n">search_method</span> <span class="o">=</span> <span class="n">_create_search_method</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s2">"search_func"</span><span class="p">])</span>
-</span><span id="line-311">        <span class="bp">self</span><span class="o">.</span><span class="n">search</span> <span class="o">=</span> <span class="n">search_method</span><span class="o">.</span><span class="fm">__get__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">))</span>
+</span><span id="line-293">        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">repo_type</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-294">            <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span>
+</span><span id="line-295">                <span class="s2">"repo_type must be defined in subclass or passed to constructor"</span>
+</span><span id="line-296">            <span class="p">)</span>
+</span><span id="line-297">        <span class="k">else</span><span class="p">:</span>
+</span><span id="line-298">            <span class="c1"># Convert class attribute enum to string if needed</span>
+</span><span id="line-299">            <span class="bp">self</span><span class="o">.</span><span class="n">repo_type</span> <span class="o">=</span> <span class="p">(</span>
+</span><span id="line-300">                <span class="bp">self</span><span class="o">.</span><span class="n">repo_type</span><span class="o">.</span><span class="n">value</span>
+</span><span id="line-301">                <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">repo_type</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">)</span>
+</span><span id="line-302">                <span class="k">else</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">repo_type</span><span class="p">)</span>
+</span><span id="line-303">            <span class="p">)</span>
+</span><span id="line-304">
+</span><span id="line-305">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">repo_type</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">repo_type_helpers</span><span class="p">:</span>
+</span><span id="line-306">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unsupported repo_type: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">repo_type</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="line-307">
+</span><span id="line-308">        <span class="c1"># Get configuration from SSOT</span>
+</span><span id="line-309">        <span class="n">config</span> <span class="o">=</span> <span class="n">repo_type_helpers</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">repo_type</span><span class="p">]</span>
+</span><span id="line-310">        <span class="bp">self</span><span class="o">.</span><span class="n">loader_func</span> <span class="o">=</span> <span class="nb">staticmethod</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s2">"loader_func"</span><span class="p">])</span>
+</span><span id="line-311">        <span class="bp">self</span><span class="o">.</span><span class="n">search_func</span> <span class="o">=</span> <span class="nb">staticmethod</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s2">"search_func"</span><span class="p">])</span>
 </span><span id="line-312">
-</span><span id="line-313">    <span class="k">def</span><span class="w"> </span><span class="fm">__getitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">):</span>
-</span><span id="line-314"><span class="w">        </span><span class="sd">"""Load/download an item using the configured loader function."""</span>
-</span><span id="line-315">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">loader_func</span><span class="p">(</span><span class="n">ensure_id</span><span class="p">(</span><span class="n">key</span><span class="p">))</span>
+</span><span id="line-313">        <span class="c1"># Create search method with correct signature and bind it to this instance</span>
+</span><span id="line-314">        <span class="n">search_method</span> <span class="o">=</span> <span class="n">_create_search_method</span><span class="p">(</span><span class="n">config</span><span class="p">[</span><span class="s2">"search_func"</span><span class="p">])</span>
+</span><span id="line-315">        <span class="bp">self</span><span class="o">.</span><span class="n">search</span> <span class="o">=</span> <span class="n">search_method</span><span class="o">.</span><span class="fm">__get__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">))</span>
 </span><span id="line-316">
-</span><span id="line-317">    <span class="k">def</span><span class="w"> </span><span class="nf">_keys</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-</span><span id="line-318"><span class="w">        </span><span class="sd">"""Get list of local repository IDs of the configured type."""</span>
-</span><span id="line-319">        <span class="k">return</span> <span class="n">list_local_repos</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">repo_type</span><span class="p">)</span>
+</span><span id="line-317">    <span class="k">def</span><span class="w"> </span><span class="fm">__getitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">):</span>
+</span><span id="line-318"><span class="w">        </span><span class="sd">"""Load/download an item using the configured loader function."""</span>
+</span><span id="line-319">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">loader_func</span><span class="p">(</span><span class="n">ensure_id</span><span class="p">(</span><span class="n">key</span><span class="p">))</span>
 </span><span id="line-320">
-</span><span id="line-321">    <span class="k">def</span><span class="w"> </span><span class="fm">__iter__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-</span><span id="line-322"><span class="w">        </span><span class="sd">"""Iterate through keys to local repositories."""</span>
-</span><span id="line-323">        <span class="k">return</span> <span class="nb">iter</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_keys</span><span class="p">())</span>
+</span><span id="line-321">    <span class="k">def</span><span class="w"> </span><span class="nf">_keys</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+</span><span id="line-322"><span class="w">        </span><span class="sd">"""Get list of local repository IDs of the configured type."""</span>
+</span><span id="line-323">        <span class="k">return</span> <span class="n">list_local_repos</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">repo_type</span><span class="p">)</span>
 </span><span id="line-324">
-</span><span id="line-325">    <span class="k">def</span><span class="w"> </span><span class="fm">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-</span><span id="line-326"><span class="w">        </span><span class="sd">"""Number of local repositories."""</span>
-</span><span id="line-327">        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_keys</span><span class="p">())</span>
+</span><span id="line-325">    <span class="k">def</span><span class="w"> </span><span class="fm">__iter__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+</span><span id="line-326"><span class="w">        </span><span class="sd">"""Iterate through keys to local repositories."""</span>
+</span><span id="line-327">        <span class="k">return</span> <span class="nb">iter</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_keys</span><span class="p">())</span>
 </span><span id="line-328">
+</span><span id="line-329">    <span class="k">def</span><span class="w"> </span><span class="fm">__contains__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">):</span>
+</span><span id="line-330"><span class="w">        </span><span class="sd">"""Whether ``key`` is a local repository (checked without loading anything).</span>
+</span><span id="line-331">
+</span><span id="line-332"><span class="sd">        Like iteration, this only sees the hub's cache: ``key in papers`` is False</span>
+</span><span id="line-333"><span class="sd">        (papers are not cached there), while ``papers[key]`` fetches the paper.</span>
+</span><span id="line-334"><span class="sd">        """</span>
+</span><span id="line-335">        <span class="k">try</span><span class="p">:</span>
+</span><span id="line-336">            <span class="n">key</span> <span class="o">=</span> <span class="n">ensure_id</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+</span><span id="line-337">        <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+</span><span id="line-338">            <span class="k">return</span> <span class="kc">False</span>
+</span><span id="line-339">        <span class="k">return</span> <span class="n">key</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_keys</span><span class="p">()</span>
+</span><span id="line-340">
+</span><span id="line-341">    <span class="k">def</span><span class="w"> </span><span class="fm">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+</span><span id="line-342"><span class="w">        </span><span class="sd">"""Number of local repositories."""</span>
+</span><span id="line-343">        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_keys</span><span class="p">())</span>
+</span><span id="line-344">
 <div class="viewcode-block" id="HfMapping.get_size">
 <a class="viewcode-back" href="../../_autosummary/hfdol.base.html#hfdol.HfMapping.get_size">[docs]</a>
-</span><span id="line-329">    <span class="k">def</span><span class="w"> </span><span class="nf">get_size</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">unit_bytes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DFLT_SIZE_UNIT_BYTES</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-</span><span id="line-330"><span class="w">        </span><span class="sd">"""Get size (by default, in GiB) of an item from it's key (repo ID)"""</span>
-</span><span id="line-331">        <span class="k">return</span> <span class="n">get_size</span><span class="p">(</span>
-</span><span id="line-332">            <span class="n">_leaf_key</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">),</span> <span class="n">unit_bytes</span><span class="o">=</span><span class="n">unit_bytes</span><span class="p">,</span> <span class="n">repo_type</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">repo_type</span>
-</span><span id="line-333">        <span class="p">)</span></div>
+</span><span id="line-345">    <span class="k">def</span><span class="w"> </span><span class="nf">get_size</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">unit_bytes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DFLT_SIZE_UNIT_BYTES</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+</span><span id="line-346"><span class="w">        </span><span class="sd">"""Get size (by default, in GiB) of an item from it's key (repo ID)"""</span>
+</span><span id="line-347">        <span class="k">return</span> <span class="n">get_size</span><span class="p">(</span>
+</span><span id="line-348">            <span class="n">_leaf_key</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">),</span> <span class="n">unit_bytes</span><span class="o">=</span><span class="n">unit_bytes</span><span class="p">,</span> <span class="n">repo_type</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">repo_type</span>
+</span><span id="line-349">        <span class="p">)</span></div>
 </div>
 
-</span><span id="line-334">
-</span><span id="line-335">    <span class="c1"># Note: search method is dynamically created in __init__ with the correct signature</span>
-</span><span id="line-336">
-</span><span id="line-337">
+</span><span id="line-350">
+</span><span id="line-351">    <span class="c1"># Note: search method is dynamically created in __init__ with the correct signature</span>
+</span><span id="line-352">
+</span><span id="line-353">
 <div class="viewcode-block" id="HfDatasets">
 <a class="viewcode-back" href="../../_autosummary/hfdol.base.html#hfdol.HfDatasets">[docs]</a>
-</span><span id="line-338"><span class="k">class</span><span class="w"> </span><span class="nc">HfDatasets</span><span class="p">(</span><span class="n">HfMapping</span><span class="p">):</span>
-</span><span id="line-339"><span class="w">    </span><span class="sd">"""</span>
-</span><span id="line-340"><span class="sd">    A Mapping interface to HuggingFace datasets.</span>
-</span><span id="line-341">
-</span><span id="line-342"><span class="sd">    Provides dictionary-like access to locally cached datasets and seamless</span>
-</span><span id="line-343"><span class="sd">    downloading of remote datasets. Keys are dataset repository IDs (e.g., 'stingning/ultrachat').</span>
-</span><span id="line-344"><span class="sd">    Values are loaded dataset objects from the datasets library.</span>
-</span><span id="line-345">
-</span><span id="line-346"><span class="sd">    Examples:</span>
-</span><span id="line-347">
-</span><span id="line-348"><span class="sd">    &gt;&gt;&gt; d = HfDatasets()</span>
-</span><span id="line-349">
-</span><span id="line-350"><span class="sd">    List locally cached datasets:</span>
-</span><span id="line-351">
-</span><span id="line-352"><span class="sd">    &gt;&gt;&gt; list_of_dataset_repo_ids = list(d)</span>
-</span><span id="line-353">
-</span><span id="line-354"><span class="sd">    Search remote datasets</span>
-</span><span id="line-355">
-</span><span id="line-356"><span class="sd">    &gt;&gt;&gt; results = d.search('music', gated=False)  # doctest: +SKIP</span>
+</span><span id="line-354"><span class="k">class</span><span class="w"> </span><span class="nc">HfDatasets</span><span class="p">(</span><span class="n">HfMapping</span><span class="p">):</span>
+</span><span id="line-355"><span class="w">    </span><span class="sd">"""</span>
+</span><span id="line-356"><span class="sd">    A Mapping interface to HuggingFace datasets.</span>
 </span><span id="line-357">
-</span><span id="line-358"><span class="sd">    Load or download a dataset</span>
-</span><span id="line-359">
-</span><span id="line-360"><span class="sd">    &gt;&gt;&gt; data = d['some/dataset']  # doctest: +SKIP</span>
+</span><span id="line-358"><span class="sd">    Provides dictionary-like access to locally cached datasets and seamless</span>
+</span><span id="line-359"><span class="sd">    downloading of remote datasets. Keys are dataset repository IDs (e.g., 'stingning/ultrachat').</span>
+</span><span id="line-360"><span class="sd">    Values are loaded dataset objects from the datasets library.</span>
 </span><span id="line-361">
-</span><span id="line-362"><span class="sd">    """</span>
+</span><span id="line-362"><span class="sd">    Examples:</span>
 </span><span id="line-363">
-</span><span id="line-364">    <span class="n">repo_type</span> <span class="o">=</span> <span class="n">RepoType</span><span class="o">.</span><span class="n">DATASET</span></div>
-
+</span><span id="line-364"><span class="sd">    &gt;&gt;&gt; d = HfDatasets()</span>
 </span><span id="line-365">
-</span><span id="line-366">
+</span><span id="line-366"><span class="sd">    List locally cached datasets:</span>
+</span><span id="line-367">
+</span><span id="line-368"><span class="sd">    &gt;&gt;&gt; list_of_dataset_repo_ids = list(d)</span>
+</span><span id="line-369">
+</span><span id="line-370"><span class="sd">    Search remote datasets</span>
+</span><span id="line-371">
+</span><span id="line-372"><span class="sd">    &gt;&gt;&gt; results = d.search('music', gated=False)  # doctest: +SKIP</span>
+</span><span id="line-373">
+</span><span id="line-374"><span class="sd">    Load or download a dataset</span>
+</span><span id="line-375">
+</span><span id="line-376"><span class="sd">    &gt;&gt;&gt; data = d['some/dataset']  # doctest: +SKIP</span>
+</span><span id="line-377">
+</span><span id="line-378"><span class="sd">    """</span>
+</span><span id="line-379">
+</span><span id="line-380">    <span class="n">repo_type</span> <span class="o">=</span> <span class="n">RepoType</span><span class="o">.</span><span class="n">DATASET</span></div>
+
+</span><span id="line-381">
+</span><span id="line-382">
 <div class="viewcode-block" id="HfModels">
 <a class="viewcode-back" href="../../_autosummary/hfdol.base.html#hfdol.HfModels">[docs]</a>
-</span><span id="line-367"><span class="k">class</span><span class="w"> </span><span class="nc">HfModels</span><span class="p">(</span><span class="n">HfMapping</span><span class="p">):</span>
-</span><span id="line-368"><span class="w">    </span><span class="sd">"""</span>
-</span><span id="line-369"><span class="sd">    A Mapping interface to HuggingFace models.</span>
-</span><span id="line-370">
-</span><span id="line-371"><span class="sd">    Provides dictionary-like access to locally cached models and seamless</span>
-</span><span id="line-372"><span class="sd">    downloading of remote models. Keys are model repository IDs (e.g., 'sentence-transformers/all-MiniLM-L6-v2').</span>
-</span><span id="line-373"><span class="sd">    Values are file paths to the downloaded model directories.</span>
-</span><span id="line-374">
-</span><span id="line-375"><span class="sd">    Examples:</span>
-</span><span id="line-376">
-</span><span id="line-377"><span class="sd">    &gt;&gt;&gt; m = HfModels()</span>
-</span><span id="line-378">
-</span><span id="line-379"><span class="sd">    List locally cached models</span>
-</span><span id="line-380">
-</span><span id="line-381"><span class="sd">    &gt;&gt;&gt; list_of_model_repo_ids = list(m)</span>
-</span><span id="line-382">
-</span><span id="line-383"><span class="sd">    Search remote models</span>
-</span><span id="line-384">
-</span><span id="line-385"><span class="sd">    &gt;&gt;&gt; results = m.search('embeddings', gated=False)  # doctest: +SKIP</span>
+</span><span id="line-383"><span class="k">class</span><span class="w"> </span><span class="nc">HfModels</span><span class="p">(</span><span class="n">HfMapping</span><span class="p">):</span>
+</span><span id="line-384"><span class="w">    </span><span class="sd">"""</span>
+</span><span id="line-385"><span class="sd">    A Mapping interface to HuggingFace models.</span>
 </span><span id="line-386">
-</span><span id="line-387"><span class="sd">    Download or get path to a model</span>
-</span><span id="line-388">
-</span><span id="line-389"><span class="sd">    &gt;&gt;&gt; model_path = m['some/model']  # doctest: +SKIP</span>
+</span><span id="line-387"><span class="sd">    Provides dictionary-like access to locally cached models and seamless</span>
+</span><span id="line-388"><span class="sd">    downloading of remote models. Keys are model repository IDs (e.g., 'sentence-transformers/all-MiniLM-L6-v2').</span>
+</span><span id="line-389"><span class="sd">    Values are file paths to the downloaded model directories.</span>
 </span><span id="line-390">
-</span><span id="line-391"><span class="sd">    """</span>
+</span><span id="line-391"><span class="sd">    Examples:</span>
 </span><span id="line-392">
-</span><span id="line-393">    <span class="n">repo_type</span> <span class="o">=</span> <span class="n">RepoType</span><span class="o">.</span><span class="n">MODEL</span></div>
-
+</span><span id="line-393"><span class="sd">    &gt;&gt;&gt; m = HfModels()</span>
 </span><span id="line-394">
-</span><span id="line-395">
+</span><span id="line-395"><span class="sd">    List locally cached models</span>
+</span><span id="line-396">
+</span><span id="line-397"><span class="sd">    &gt;&gt;&gt; list_of_model_repo_ids = list(m)</span>
+</span><span id="line-398">
+</span><span id="line-399"><span class="sd">    Search remote models</span>
+</span><span id="line-400">
+</span><span id="line-401"><span class="sd">    &gt;&gt;&gt; results = m.search('embeddings', gated=False)  # doctest: +SKIP</span>
+</span><span id="line-402">
+</span><span id="line-403"><span class="sd">    Download or get path to a model</span>
+</span><span id="line-404">
+</span><span id="line-405"><span class="sd">    &gt;&gt;&gt; model_path = m['some/model']  # doctest: +SKIP</span>
+</span><span id="line-406">
+</span><span id="line-407"><span class="sd">    """</span>
+</span><span id="line-408">
+</span><span id="line-409">    <span class="n">repo_type</span> <span class="o">=</span> <span class="n">RepoType</span><span class="o">.</span><span class="n">MODEL</span></div>
+
+</span><span id="line-410">
+</span><span id="line-411">
 <div class="viewcode-block" id="HfSpaces">
 <a class="viewcode-back" href="../../_autosummary/hfdol.base.html#hfdol.HfSpaces">[docs]</a>
-</span><span id="line-396"><span class="k">class</span><span class="w"> </span><span class="nc">HfSpaces</span><span class="p">(</span><span class="n">HfMapping</span><span class="p">):</span>
-</span><span id="line-397"><span class="w">    </span><span class="sd">"""</span>
-</span><span id="line-398"><span class="sd">    A Mapping interface to HuggingFace Spaces.</span>
-</span><span id="line-399">
-</span><span id="line-400"><span class="sd">    Provides dictionary-like access to locally cached spaces and seamless</span>
-</span><span id="line-401"><span class="sd">    retrieval of remote space information. Keys are space repository IDs (e.g., 'gradio/chatbot').</span>
-</span><span id="line-402"><span class="sd">    Values are SpaceInfo objects containing space metadata and configuration.</span>
-</span><span id="line-403">
-</span><span id="line-404"><span class="sd">    Examples:</span>
-</span><span id="line-405">
-</span><span id="line-406"><span class="sd">    &gt;&gt;&gt; s = HfSpaces()</span>
-</span><span id="line-407">
-</span><span id="line-408"><span class="sd">    List locally cached spaces</span>
-</span><span id="line-409">
-</span><span id="line-410"><span class="sd">    &gt;&gt;&gt; list_of_space_repo_ids = list(s)</span>
-</span><span id="line-411">
-</span><span id="line-412"><span class="sd">    Search remote spaces</span>
-</span><span id="line-413">
-</span><span id="line-414"><span class="sd">    &gt;&gt;&gt; results = s.search('gradio', gated=False)  # doctest: +SKIP</span>
+</span><span id="line-412"><span class="k">class</span><span class="w"> </span><span class="nc">HfSpaces</span><span class="p">(</span><span class="n">HfMapping</span><span class="p">):</span>
+</span><span id="line-413"><span class="w">    </span><span class="sd">"""</span>
+</span><span id="line-414"><span class="sd">    A Mapping interface to HuggingFace Spaces.</span>
 </span><span id="line-415">
-</span><span id="line-416"><span class="sd">    Get information about a space</span>
-</span><span id="line-417">
-</span><span id="line-418"><span class="sd">    &gt;&gt;&gt; space_info = s['gradio/chatbot']  # doctest: +SKIP</span>
+</span><span id="line-416"><span class="sd">    Provides dictionary-like access to locally cached spaces and seamless</span>
+</span><span id="line-417"><span class="sd">    retrieval of remote space information. Keys are space repository IDs (e.g., 'gradio/chatbot').</span>
+</span><span id="line-418"><span class="sd">    Values are SpaceInfo objects containing space metadata and configuration.</span>
 </span><span id="line-419">
-</span><span id="line-420"><span class="sd">    """</span>
+</span><span id="line-420"><span class="sd">    Examples:</span>
 </span><span id="line-421">
-</span><span id="line-422">    <span class="n">repo_type</span> <span class="o">=</span> <span class="n">RepoType</span><span class="o">.</span><span class="n">SPACE</span></div>
-
+</span><span id="line-422"><span class="sd">    &gt;&gt;&gt; s = HfSpaces()</span>
 </span><span id="line-423">
-</span><span id="line-424">
+</span><span id="line-424"><span class="sd">    List locally cached spaces</span>
+</span><span id="line-425">
+</span><span id="line-426"><span class="sd">    &gt;&gt;&gt; list_of_space_repo_ids = list(s)</span>
+</span><span id="line-427">
+</span><span id="line-428"><span class="sd">    Search remote spaces</span>
+</span><span id="line-429">
+</span><span id="line-430"><span class="sd">    &gt;&gt;&gt; results = s.search('gradio', gated=False)  # doctest: +SKIP</span>
+</span><span id="line-431">
+</span><span id="line-432"><span class="sd">    Get information about a space</span>
+</span><span id="line-433">
+</span><span id="line-434"><span class="sd">    &gt;&gt;&gt; space_info = s['gradio/chatbot']  # doctest: +SKIP</span>
+</span><span id="line-435">
+</span><span id="line-436"><span class="sd">    """</span>
+</span><span id="line-437">
+</span><span id="line-438">    <span class="n">repo_type</span> <span class="o">=</span> <span class="n">RepoType</span><span class="o">.</span><span class="n">SPACE</span></div>
+
+</span><span id="line-439">
+</span><span id="line-440">
 <div class="viewcode-block" id="HfPapers">
 <a class="viewcode-back" href="../../_autosummary/hfdol.base.html#hfdol.HfPapers">[docs]</a>
-</span><span id="line-425"><span class="k">class</span><span class="w"> </span><span class="nc">HfPapers</span><span class="p">(</span><span class="n">HfMapping</span><span class="p">):</span>
-</span><span id="line-426"><span class="w">    </span><span class="sd">"""</span>
-</span><span id="line-427"><span class="sd">    A Mapping interface to HuggingFace Papers.</span>
-</span><span id="line-428">
-</span><span id="line-429"><span class="sd">    Provides dictionary-like access to paper information. Keys are paper IDs.</span>
-</span><span id="line-430"><span class="sd">    Values are PaperInfo objects containing paper metadata, abstracts, and links.</span>
-</span><span id="line-431">
-</span><span id="line-432"><span class="sd">    Note: Papers are metadata objects only - they don't have downloadable files or sizes.</span>
-</span><span id="line-433">
-</span><span id="line-434"><span class="sd">    Examples:</span>
-</span><span id="line-435">
-</span><span id="line-436"><span class="sd">    &gt;&gt;&gt; p = HfPapers()</span>
-</span><span id="line-437">
-</span><span id="line-438"><span class="sd">    Search papers</span>
-</span><span id="line-439">
-</span><span id="line-440"><span class="sd">    &gt;&gt;&gt; results = p.search('transformer')  # doctest: +SKIP</span>
-</span><span id="line-441">
-</span><span id="line-442"><span class="sd">    Get information about a paper</span>
-</span><span id="line-443">
-</span><span id="line-444"><span class="sd">    &gt;&gt;&gt; paper_info = p['2017.12345']  # doctest: +SKIP</span>
-</span><span id="line-445">
-</span><span id="line-446"><span class="sd">    """</span>
+</span><span id="line-441"><span class="k">class</span><span class="w"> </span><span class="nc">HfPapers</span><span class="p">(</span><span class="n">HfMapping</span><span class="p">):</span>
+</span><span id="line-442"><span class="w">    </span><span class="sd">"""</span>
+</span><span id="line-443"><span class="sd">    A Mapping interface to HuggingFace Papers.</span>
+</span><span id="line-444">
+</span><span id="line-445"><span class="sd">    Provides dictionary-like access to paper information. Keys are paper IDs.</span>
+</span><span id="line-446"><span class="sd">    Values are PaperInfo objects containing paper metadata, abstracts, and links.</span>
 </span><span id="line-447">
-</span><span id="line-448">    <span class="n">repo_type</span> <span class="o">=</span> <span class="n">RepoType</span><span class="o">.</span><span class="n">PAPER</span></div>
-
+</span><span id="line-448"><span class="sd">    Note: Papers are metadata objects only - they don't have downloadable files or sizes.</span>
 </span><span id="line-449">
-</span><span id="line-450">
-</span><span id="line-451"><span class="c1"># ------------------------------------------------------------------------------------</span>
-</span><span id="line-452"><span class="c1"># Convenience instances (lowercase by convention)</span>
-</span><span id="line-453"><span class="n">datasets</span> <span class="o">=</span> <span class="n">HfDatasets</span><span class="p">()</span>
-</span><span id="line-454"><span class="n">models</span> <span class="o">=</span> <span class="n">HfModels</span><span class="p">()</span>
-</span><span id="line-455"><span class="n">spaces</span> <span class="o">=</span> <span class="n">HfSpaces</span><span class="p">()</span>
-</span><span id="line-456"><span class="n">papers</span> <span class="o">=</span> <span class="n">HfPapers</span><span class="p">()</span>
+</span><span id="line-450"><span class="sd">    Examples:</span>
+</span><span id="line-451">
+</span><span id="line-452"><span class="sd">    &gt;&gt;&gt; p = HfPapers()</span>
+</span><span id="line-453">
+</span><span id="line-454"><span class="sd">    Search papers</span>
+</span><span id="line-455">
+</span><span id="line-456"><span class="sd">    &gt;&gt;&gt; results = p.search('transformer')  # doctest: +SKIP</span>
+</span><span id="line-457">
+</span><span id="line-458"><span class="sd">    Get information about a paper</span>
+</span><span id="line-459">
+</span><span id="line-460"><span class="sd">    &gt;&gt;&gt; paper_info = p['2017.12345']  # doctest: +SKIP</span>
+</span><span id="line-461">
+</span><span id="line-462"><span class="sd">    """</span>
+</span><span id="line-463">
+</span><span id="line-464">    <span class="n">repo_type</span> <span class="o">=</span> <span class="n">RepoType</span><span class="o">.</span><span class="n">PAPER</span></div>
+
+</span><span id="line-465">
+</span><span id="line-466">
+</span><span id="line-467"><span class="c1"># ------------------------------------------------------------------------------------</span>
+</span><span id="line-468"><span class="c1"># Convenience instances (lowercase by convention)</span>
+</span><span id="line-469"><span class="n">datasets</span> <span class="o">=</span> <span class="n">HfDatasets</span><span class="p">()</span>
+</span><span id="line-470"><span class="n">models</span> <span class="o">=</span> <span class="n">HfModels</span><span class="p">()</span>
+</span><span id="line-471"><span class="n">spaces</span> <span class="o">=</span> <span class="n">HfSpaces</span><span class="p">()</span>
+</span><span id="line-472"><span class="n">papers</span> <span class="o">=</span> <span class="n">HfPapers</span><span class="p">()</span>
 </span></code></pre></div>
     </div></div>
           </main>
@@ -663,7 +679,7 @@
 </footer>
     </div>
     
-    <script src="../../_static/documentation_options.js?v=842aa08f"></script>
+    <script src="../../_static/documentation_options.js?v=20522496"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>

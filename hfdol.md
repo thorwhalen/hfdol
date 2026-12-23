@@ -1,4 +1,4 @@
-> built 2026-12-23 15:42 UTC from 6ad0cb9 (main) · hfdol 0.1.22. Details: build_info.json
+> built 2026-12-23 15:48 UTC from 751b1e4 (main) · hfdol 0.1.23. Details: build_info.json
 
 # index.html.md
 
@@ -253,7 +253,7 @@ The beauty of this approach is that whether you’re working with datasets, mode
 - **Dictionary-style access**: `resource = hfdol.datasets[key]`, `model_path = hfdol.models[key]`
 - **Local listing**: `list(hfdol.datasets)`, `list(hfdol.models)`
 - **Remote searching**: `hfdol.datasets.search(query)`, `hfdol.models.search(query)`
-- **Existence checking**: `key in hfdol.datasets`, `key in hfdol.models`
+- **Existence checking**: `key in hfdol.datasets`, `key in hfdol.models` check the local cache, without downloading (`hfdol.datasets[key]` downloads)
 
 This unified interface means you can switch between different types of HuggingFace resources without learning new APIs—it’s all just dictionaries! And since they’re singleton instances, they’re always ready to use without any setup.
 
@@ -1336,18 +1336,18 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-23 15:42 UTC** from commit 6ad0cb9 on branch main, for **hfdol 0.1.22** (from pyproject.toml).
+This documentation was built on **2026-12-23 15:48 UTC** from commit 751b1e4 on branch main, for **hfdol 0.1.23** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.1.22) is behind the latest release on PyPI (0.1.23): `pip install hfdol` gives newer code than these docs describe.
+- The documented version (0.1.23) is behind the latest release on PyPI (0.1.24): `pip install hfdol` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 6ad0cb974a1d05546935c4ad7ade2dec1880a2f2 |
+| Commit              | 751b1e4e187829c5257c15066813507e2730fdbb |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -1358,9 +1358,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/hfdol                                                              |
-| Run          | 51371698909                                                                   |
+| Run          | 51372903185                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 6ad0cb974a1d05546935c4ad7ade2dec1880a2f2 (in the history of the built commit) |
+| Event commit | 751b1e4e187829c5257c15066813507e2730fdbb (in the history of the built commit) |
 
 ## Tools
 
@@ -1385,13 +1385,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.1.23, newer than the documented version (0.1.22).
+Latest release: 0.1.24, newer than the documented version (0.1.23).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/hfdol && cd hfdol
-git checkout 6ad0cb974a1d05546935c4ad7ade2dec1880a2f2
+git checkout 751b1e4e187829c5257c15066813507e2730fdbb
 pip install "epythet==0.2.28"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

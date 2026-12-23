@@ -11,7 +11,7 @@
 - [hfdol.base](_autosummary/hfdol.base.html.md): Base functionality for hfdol.
 - [hfdol.deploy](_autosummary/hfdol.deploy.html.md): Deploy webapps to HuggingFace Spaces.
 - [For AI agents](ai-agents.html.md): hfdol ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-23 15:42 UTC from commit 6ad0cb9 on branch main, for hfdol 0...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-23 15:48 UTC from commit 751b1e4 on branch main, for hfdol 0...
 
 ## Optional
 

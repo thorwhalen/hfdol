@@ -329,7 +329,7 @@ For more search options, see the <a class="reference external" href="https://hug
 <li><p><strong>Dictionary-style access</strong>: <code class="docutils literal notranslate"><span class="pre">resource</span> <span class="pre">=</span> <span class="pre">hfdol.datasets[key]</span></code>, <code class="docutils literal notranslate"><span class="pre">model_path</span> <span class="pre">=</span> <span class="pre">hfdol.models[key]</span></code></p></li>
 <li><p><strong>Local listing</strong>: <code class="docutils literal notranslate"><span class="pre">list(hfdol.datasets)</span></code>, <code class="docutils literal notranslate"><span class="pre">list(hfdol.models)</span></code></p></li>
 <li><p><strong>Remote searching</strong>: <code class="docutils literal notranslate"><span class="pre">hfdol.datasets.search(query)</span></code>, <code class="docutils literal notranslate"><span class="pre">hfdol.models.search(query)</span></code></p></li>
-<li><p><strong>Existence checking</strong>: <code class="docutils literal notranslate"><span class="pre">key</span> <span class="pre">in</span> <span class="pre">hfdol.datasets</span></code>, <code class="docutils literal notranslate"><span class="pre">key</span> <span class="pre">in</span> <span class="pre">hfdol.models</span></code></p></li>
+<li><p><strong>Existence checking</strong>: <code class="docutils literal notranslate"><span class="pre">key</span> <span class="pre">in</span> <span class="pre">hfdol.datasets</span></code>, <code class="docutils literal notranslate"><span class="pre">key</span> <span class="pre">in</span> <span class="pre">hfdol.models</span></code> check the local cache, without downloading (<code class="docutils literal notranslate"><span class="pre">hfdol.datasets[key]</span></code> downloads)</p></li>
 </ul>
 <p>This unified interface means you can switch between different types of HuggingFace resources without learning new APIs—it’s all just dictionaries! And since they’re singleton instances, they’re always ready to use without any setup.</p>
 </section>
@@ -474,7 +474,7 @@ For more search options, see the <a class="reference external" href="https://hug
 </section>
 </section>
 </section>
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-23 15:42 UTC from <a href="https://github.com/thorwhalen/hfdol/commit/6ad0cb974a1d05546935c4ad7ade2dec1880a2f2">6ad0cb9</a> (main) · hfdol 0.1.22 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-23 15:48 UTC from <a href="https://github.com/thorwhalen/hfdol/commit/751b1e4e187829c5257c15066813507e2730fdbb">751b1e4</a> (main) · hfdol 0.1.23 · <a href="about-this-build.html">about this build</a></p>
 </div></div><aside class="hidden text-sm xl:block" id="right-sidebar">
 <div class="sticky top-16 -mt-10 max-h-[calc(100vh-5rem)] h-full overflow-y-auto pt-6 space-y-2"><p class="font-medium">On this page</p>
 <ul>
@@ -536,7 +536,7 @@ For more search options, see the <a class="reference external" href="https://hug
 </div>
 </footer>
 </div>
-<script src="_static/documentation_options.js?v=842aa08f"></script>
+<script src="_static/documentation_options.js?v=20522496"></script>
 <script src="_static/doctools.js?v=fd6eb6e6"></script>
 <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="_static/clipboard.min.js?v=a7894cd8"></script>
