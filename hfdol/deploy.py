@@ -45,6 +45,7 @@ DFLT_KEYS_FILE = pathlib.Path.home() / ".keys"
 DFLT_TOKEN_VAR = "HF_WRITE_TOKEN"
 DFLT_BUILD_TIMEOUT = 900  # 15 minutes — typical Docker build is 2-5 min
 DFLT_POLL_INTERVAL = 15  # seconds between space_info polls
+DFLT_STALE_POLLS = 3  # polls that may still show the stage from before a reboot
 DFLT_DOCKER_PORT = 7860  # HF Spaces convention for Docker SDK
 DFLT_IGNORE_PATTERNS = (
     "node_modules/**",
@@ -251,6 +252,7 @@ def wait_for_build(
     poll_interval: int = DFLT_POLL_INTERVAL,
     on_stage_change: Optional[Callable[[str, int], None]] = None,
     stale_stage: Optional[str] = None,
+    stale_polls: int = DFLT_STALE_POLLS,
 ) -> BuildResult:
     """Poll Space status until it lands in a terminal state or times out.
 
@@ -265,8 +267,10 @@ def wait_for_build(
     :param poll_interval: Seconds between polls.
     :param stale_stage: The stage the Space was in before a reboot (see
         :func:`factory_reboot`). It is not taken as the outcome until the stage has
-        changed once; a reboot that ends in the very stage it began in, without the
-        poll seeing another, times out.
+        changed once, or has been seen on ``stale_polls`` polls in a row (a rebuild that
+        fails again with the same stage, between two polls).
+    :param stale_polls: How many polls in a row may show ``stale_stage`` before it is
+        taken as the outcome.
     :param on_stage_change: Callback ``(stage, elapsed_seconds) -> None``
         invoked each time the stage transitions. Default prints to stdout.
     :returns: :class:`BuildResult`.
@@ -282,6 +286,7 @@ def wait_for_build(
     last = None
     seen: list[str] = []
     started = time.time()
+    stale_seen = 0
 
     while time.time() < deadline:
         info = api.space_info(repo_id)
@@ -291,8 +296,10 @@ def wait_for_build(
             on_stage_change(stage, elapsed)
             seen.append(stage)
             last = stage
-        if stale_stage is not None and stage != stale_stage:
-            stale_stage = None  # the reboot has begun: from here a stage is the outcome
+        if stale_stage is not None:
+            stale_seen += 1
+            if stage != stale_stage or stale_seen >= stale_polls:
+                stale_stage = None  # from here a stage is the outcome
         if stale_stage is None and (
             stage in _SUCCEEDED_STAGES or stage in _FAILED_STAGES
         ):
