@@ -45,6 +45,7 @@ DFLT_KEYS_FILE = pathlib.Path.home() / ".keys"
 DFLT_TOKEN_VAR = "HF_WRITE_TOKEN"
 DFLT_BUILD_TIMEOUT = 900  # 15 minutes — typical Docker build is 2-5 min
 DFLT_POLL_INTERVAL = 15  # seconds between space_info polls
+DFLT_STALE_POLLS = 3  # polls that may still show the stage from before a reboot
 DFLT_DOCKER_PORT = 7860  # HF Spaces convention for Docker SDK
 DFLT_IGNORE_PATTERNS = (
     "node_modules/**",
@@ -189,7 +190,7 @@ def upload_app_dir(
     print("Upload complete.")
 
 
-def factory_reboot(repo_id: str, *, token: Optional[str] = None) -> None:
+def factory_reboot(repo_id: str, *, token: Optional[str] = None):
     """Trigger a from-scratch rebuild of the Space (busts Docker layer cache).
 
     A normal restart reuses cached Docker layers. A factory reboot blows the
@@ -198,13 +199,17 @@ def factory_reboot(repo_id: str, *, token: Optional[str] = None) -> None:
 
     :param repo_id: ``owner/space-name``.
     :param token: Write token; defaults to :func:`ensure_write_token`.
+    :returns: The Space's runtime as the request returned it. Its ``stage`` may still be
+        the one from before the reboot: pass it to :func:`wait_for_build` as
+        ``stale_stage``.
     """
     from huggingface_hub import HfApi
 
     api = HfApi(token=_resolve_token(token))
     print(f"Triggering factory reboot of {repo_id} ...")
-    api.restart_space(repo_id, factory_reboot=True)
+    runtime = api.restart_space(repo_id, factory_reboot=True)
     print(f"Reboot signaled. Logs: https://huggingface.co/spaces/{repo_id}/logs")
+    return runtime
 
 
 # Space runtime stages (huggingface_hub.SpaceStage) at which waiting ends; any
@@ -218,7 +223,12 @@ _FAILED_STAGES = frozenset(
         "NO_APP_FILE",
         "PAUSED",
         "STOPPED",
+        "DELETING",
     }
+)
+# Stages on the way to one of the above (any stage in neither set also keeps the wait going)
+_INTERMEDIATE_STAGES = frozenset(
+    {"BUILDING", "RUNNING_BUILDING", "APP_STARTING", "RUNNING_APP_STARTING"}
 )
 
 
@@ -243,11 +253,13 @@ def wait_for_build(
     timeout: int = DFLT_BUILD_TIMEOUT,
     poll_interval: int = DFLT_POLL_INTERVAL,
     on_stage_change: Optional[Callable[[str, int], None]] = None,
+    stale_stage: Optional[str] = None,
+    stale_polls: int = DFLT_STALE_POLLS,
 ) -> BuildResult:
     """Poll Space status until it lands in a terminal state or times out.
 
     Terminal states: ``RUNNING`` (success); ``BUILD_ERROR``, ``RUNTIME_ERROR``,
-    ``CONFIG_ERROR``, ``NO_APP_FILE``, ``PAUSED``, ``STOPPED`` (failure). Any other
+    ``CONFIG_ERROR``, ``NO_APP_FILE``, ``PAUSED``, ``STOPPED``, ``DELETING`` (failure). Any other
     stage, ``RUNNING_BUILDING`` included, keeps it polling. Times out after
     ``timeout`` seconds.
 
@@ -255,6 +267,12 @@ def wait_for_build(
     :param token: Write token (read access also fine); defaults to env.
     :param timeout: Max seconds to wait.
     :param poll_interval: Seconds between polls.
+    :param stale_stage: The stage the Space was in before a reboot (see
+        :func:`factory_reboot`). It is not taken as the outcome until the stage has
+        changed once, or has been seen on ``stale_polls`` polls in a row (a rebuild that
+        fails again with the same stage, between two polls).
+    :param stale_polls: How many polls in a row may show ``stale_stage`` before it is
+        taken as the outcome.
     :param on_stage_change: Callback ``(stage, elapsed_seconds) -> None``
         invoked each time the stage transitions. Default prints to stdout.
     :returns: :class:`BuildResult`.
@@ -270,6 +288,7 @@ def wait_for_build(
     last = None
     seen: list[str] = []
     started = time.time()
+    stale_seen = 0
 
     while time.time() < deadline:
         info = api.space_info(repo_id)
@@ -279,7 +298,13 @@ def wait_for_build(
             on_stage_change(stage, elapsed)
             seen.append(stage)
             last = stage
-        if stage in _SUCCEEDED_STAGES or stage in _FAILED_STAGES:
+        if stale_stage is not None:
+            stale_seen += 1
+            if stage != stale_stage or stale_seen >= stale_polls:
+                stale_stage = None  # from here a stage is the outcome
+        if stale_stage is None and (
+            stage in _SUCCEEDED_STAGES or stage in _FAILED_STAGES
+        ):
             return BuildResult(stage, int(time.time() - started), False, seen)
         time.sleep(poll_interval)
 
@@ -339,10 +364,15 @@ def deploy_webapp(
     )
     if not rebuild:
         return None
-    factory_reboot(repo_id, token=tok)
+    runtime = factory_reboot(repo_id, token=tok)
     if not wait:
         return None
-    result = wait_for_build(repo_id, token=tok, timeout=timeout)
+    result = wait_for_build(
+        repo_id,
+        token=tok,
+        timeout=timeout,
+        stale_stage=getattr(runtime, "stage", None),
+    )
     if result.succeeded:
         space_url = f"https://{repo_id.replace('/', '-')}.hf.space/"
         print(f"\nSpace is live: {space_url}")
