@@ -101,6 +101,11 @@ def test_an_http_remote_with_a_port_stays_http(script, tmp_path):
         "https://0x7f.0.0.1/group/app",
         "https://git.corp/group/app",
         "git@localhost.:group/app",
+        "https://nas.localdomain/group/app",
+        "https://box.tail1234.ts.net/group/app",
+        "https://git.test/group/app",
+        "https://nas.local\u3002/group/app",
+        "https://[v1.fe80::a]/group/app",
     ],
 )
 def test_no_source_line_for_an_http_remote_on_a_private_host(script, tmp_path, remote):
@@ -147,10 +152,22 @@ def test_readme_keep_leaves_out_the_readme_only_when_the_space_has_one(script):
     assert script.upload_ignore_patterns(base, "write", _Api(True), "me/s") == base
 
 
-def test_source_and_no_source_exclude_each_other(script, monkeypatch):
+@pytest.mark.parametrize(
+    "options, message",
+    [(["--source", "x", "--no-source"], "not allowed with"), (["--source", " "], "needs an address")],
+)
+def test_source_options_are_checked_before_anything_runs(script, monkeypatch, capsys, options, message):
     monkeypatch.setattr(
-        "sys.argv",
-        ["deploy", "--space", "a/b", "--repo", ".", "--package", "p", "--source", "x", "--no-source"],
+        "sys.argv", ["deploy", "--space", "a/b", "--repo", ".", "--package", "p", *options]
     )
-    with pytest.raises(SystemExit):
+    monkeypatch.setattr(script, "build_ui", lambda repo_dir: pytest.fail("ran"))
+    with pytest.raises(SystemExit) as exit_:
         script.main()
+    assert exit_.value.code == 2 and message in capsys.readouterr().err
+
+
+def test_a_trailing_dot_and_empty_path_segments_are_dropped(script, tmp_path):
+    repo = _repo(tmp_path, "https://github.com./owner//app/;x")
+    assert "- Source: https://github.com/owner/app\n" in script.space_readme_body(
+        "App", repo_dir=repo, package="app"
+    )

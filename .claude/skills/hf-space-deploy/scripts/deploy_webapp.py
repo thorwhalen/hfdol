@@ -54,6 +54,7 @@ def source_url(repo_dir: pathlib.Path) -> str | None:
     scp = re.match(r"^[\w.-]+@([^:/@\[\]]+):(.+)$", remote)  # git@host:owner/repo
     if scp:
         host, path = scp.groups()
+        host = host.rstrip(".")
         over_ssh = True
     else:
         try:
@@ -64,7 +65,7 @@ def source_url(repo_dir: pathlib.Path) -> str | None:
         given = parts.scheme.lower()
         if given not in ("http", "https", "ssh", "git") or not parts.hostname:
             return None
-        host = parts.hostname  # no user, password or token
+        host = (parts.hostname or "").rstrip(".")  # no user, password or token
         if not _public_host(host):
             return None  # a private machine's name stays off the public page
         over_ssh = given in ("ssh", "git")
@@ -77,7 +78,8 @@ def source_url(repo_dir: pathlib.Path) -> str | None:
     if over_ssh and not _public_forge(host, path):
         return None  # a private machine's name and paths stay off the public page
     path = path.split("?")[0].split("#")[0].strip().strip("/")
-    path = "/".join(segment.split(";")[0] for segment in path.split("/"))
+    segments = (segment.split(";")[0] for segment in path.split("/"))
+    path = "/".join(segment for segment in segments if segment)
     path = path[: -len(".git")] if path.lower().endswith(".git") else path
     return f"{scheme}://{host}/{path}" if path else None
 
@@ -92,12 +94,27 @@ _PRIVATE_SUFFIXES = (
     ".home",
     ".intranet",
     ".private",
+    ".localdomain",
+    ".ts.net",
+    ".test",
+    ".example",
+    ".invalid",
 )
+
+
+def _plain_host(host: str) -> str:
+    """``host`` lower-cased, without brackets, with every kind of dot read as a dot, and
+    without a trailing one."""
+    for dot in "\u3002\uff0e\uff61":
+        host = host.replace(dot, ".")
+    return host.lower().strip("[]").rstrip(".")
 
 
 def _public_host(host: str) -> bool:
     """Whether ``host`` is a domain name, not an address, a bare name or a local suffix."""
-    host = host.lower().strip("[]").rstrip(".")
+    host = _plain_host(host)
+    if ":" in host:
+        return False  # an IPv6 address, in any form
     try:
         ip_address(host)
         return False
@@ -247,7 +264,7 @@ def main() -> None:
                 package=args.package,
                 source=None
                 if args.no_source
-                else (args.source or _FROM_ORIGIN),
+                else (args.source.strip() if args.source else _FROM_ORIGIN),
             ),
         ),
     )
