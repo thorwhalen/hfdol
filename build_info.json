@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-28T05:47:22Z",
+  "built_at": "2026-12-28T05:54:57Z",
   "package": {
     "name": "hfdol",
-    "version": "0.1.25",
+    "version": "0.1.26",
     "display_name": "hfdol",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "4bc52f77a89cd4cb92f0a93b42e69543f8d1a9ca",
-    "short_commit": "4bc52f7",
+    "commit": "349f4d529bf1b4edff9dd6227ec73b5590c94776",
+    "short_commit": "349f4d5",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/hfdol",
-    "commit_url": "https://github.com/thorwhalen/hfdol/commit/4bc52f77a89cd4cb92f0a93b42e69543f8d1a9ca",
+    "commit_url": "https://github.com/thorwhalen/hfdol/commit/349f4d529bf1b4edff9dd6227ec73b5590c94776",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/hfdol",
-    "sha": "4bc52f77a89cd4cb92f0a93b42e69543f8d1a9ca",
+    "sha": "349f4d529bf1b4edff9dd6227ec73b5590c94776",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "52234101872",
-    "run_url": "https://github.com/thorwhalen/hfdol/actions/runs/52234101872",
+    "run_id": "52235048076",
+    "run_url": "https://github.com/thorwhalen/hfdol/actions/runs/52235048076",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -60,16 +60,16 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.1.26",
+    "latest": "0.1.27",
     "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/hfdol && cd hfdol\ngit checkout 4bc52f77a89cd4cb92f0a93b42e69543f8d1a9ca\npip install \"epythet==0.2.36\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/hfdol && cd hfdol\ngit checkout 349f4d529bf1b4edff9dd6227ec73b5590c94776\npip install \"epythet==0.2.36\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": false,
     "notes": [
-      "The documented version (0.1.25) is behind the latest release on PyPI (0.1.26): `pip install hfdol` gives newer code than these docs describe."
+      "The documented version (0.1.26) is behind the latest release on PyPI (0.1.27): `pip install hfdol` gives newer code than these docs describe."
     ]
   }
 }

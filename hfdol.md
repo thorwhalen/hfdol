@@ -1,4 +1,4 @@
-> built 2026-12-28 05:47 UTC from 4bc52f7 (main) · hfdol 0.1.25. Details: build_info.json
+> built 2026-12-28 05:54 UTC from 349f4d5 (main) · hfdol 0.1.26. Details: build_info.json
 
 # index.html.md
 
@@ -1356,18 +1356,18 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-28 05:47 UTC** from commit 4bc52f7 on branch main, for **hfdol 0.1.25** (from pyproject.toml).
+This documentation was built on **2026-12-28 05:54 UTC** from commit 349f4d5 on branch main, for **hfdol 0.1.26** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.1.25) is behind the latest release on PyPI (0.1.26): `pip install hfdol` gives newer code than these docs describe.
+- The documented version (0.1.26) is behind the latest release on PyPI (0.1.27): `pip install hfdol` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 4bc52f77a89cd4cb92f0a93b42e69543f8d1a9ca |
+| Commit              | 349f4d529bf1b4edff9dd6227ec73b5590c94776 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -1378,9 +1378,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/hfdol                                                              |
-| Run          | 52234101872                                                                   |
+| Run          | 52235048076                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 4bc52f77a89cd4cb92f0a93b42e69543f8d1a9ca (in the history of the built commit) |
+| Event commit | 349f4d529bf1b4edff9dd6227ec73b5590c94776 (in the history of the built commit) |
 
 ## Tools
 
@@ -1405,13 +1405,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.1.26, newer than the documented version (0.1.25).
+Latest release: 0.1.27, newer than the documented version (0.1.26).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/hfdol && cd hfdol
-git checkout 4bc52f77a89cd4cb92f0a93b42e69543f8d1a9ca
+git checkout 349f4d529bf1b4edff9dd6227ec73b5590c94776
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
