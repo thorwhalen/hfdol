@@ -32,7 +32,7 @@ from huggingface_hub import (
     space_info,
     paper_info,
 )
-from huggingface_hub.errors import CacheNotFound
+from huggingface_hub.utils import CacheNotFound
 from huggingface_hub.hf_api import DatasetInfo, ModelInfo, SpaceInfo, PaperInfo
 
 

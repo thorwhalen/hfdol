@@ -80,3 +80,56 @@ def test_an_http_remote_with_a_port_stays_http(script, tmp_path):
     assert "- Source: http://git.example.com:8080/group/app\n" in script.space_readme_body(
         "App", repo_dir=repo, package="app"
     )
+
+
+@pytest.mark.parametrize(
+    "remote",
+    [
+        "https://192.168.1.5/group/app.git",
+        "http://localhost:3000/group/app",
+        "https://gitlab/group/app",
+        "https://git.corp.internal/group/app",
+        "https://nas.local/group/app",
+        "https://box.lan/group/app",
+        "https://git.home.arpa/group/app",
+        "https://[::1]/group/app",
+    ],
+)
+def test_no_source_line_for_an_http_remote_on_a_private_host(script, tmp_path, remote):
+    body = script.space_readme_body("App", repo_dir=_repo(tmp_path, remote), package="app")
+    assert "Source" not in body
+
+
+def test_a_path_parameter_is_dropped_and_a_malformed_remote_gives_no_line(script, tmp_path):
+    repo = _repo(tmp_path, "https://github.com/owner/app;v=1")
+    assert "- Source: https://github.com/owner/app\n" in script.space_readme_body(
+        "App", repo_dir=repo, package="app"
+    )
+    repo = _repo(tmp_path / "b", "https://[abc/owner/app")
+    assert "Source" not in script.space_readme_body("App", repo_dir=repo, package="app")
+
+
+def test_a_given_source_wins_and_none_leaves_the_line_out(script, tmp_path):
+    repo = _repo(tmp_path, "https://github.com/owner/app.git")
+    given = script.space_readme_body(
+        "App", repo_dir=repo, package="app", source="https://example.org/mirror/app"
+    )
+    assert "- Source: https://example.org/mirror/app\n" in given
+    assert "Source" not in script.space_readme_body(
+        "App", repo_dir=repo, package="app", source=None
+    )
+
+
+def test_readme_keep_leaves_out_the_readme_only_when_the_space_has_one(script):
+    class _Api:
+        def __init__(self, has):
+            self.has = has
+
+        def file_exists(self, repo_id, filename, *, repo_type):
+            assert (filename, repo_type) == ("README.md", "space")
+            return self.has
+
+    base = ("a/**",)
+    assert script.upload_ignore_patterns(base, "keep", _Api(True), "me/s") == (*base, "README.md")
+    assert script.upload_ignore_patterns(base, "keep", _Api(False), "me/s") == base
+    assert script.upload_ignore_patterns(base, "write", _Api(True), "me/s") == base

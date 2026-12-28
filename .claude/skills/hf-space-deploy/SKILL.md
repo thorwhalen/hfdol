@@ -90,7 +90,7 @@ The standard "package is on PyPI, has a webapp" recipe. Five steps:
 
 5. **Verify**: `curl -s https://OWNER-PKG.hf.space/api/...` (replace with your endpoint).
 
-For ad-hoc terminal use, the same flow is in `scripts/deploy_webapp.py`.
+For ad-hoc terminal use, the same flow is in `scripts/deploy_webapp.py`. Each run writes the Space's README with a source line taken from the `origin` remote (left out for a private host); `--source URL` or `--no-source` choose it, and `--readme keep` leaves a README the Space already has as it is.
 
 ## Bumping the version pin
 
