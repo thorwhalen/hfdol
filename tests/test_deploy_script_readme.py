@@ -93,6 +93,14 @@ def test_an_http_remote_with_a_port_stays_http(script, tmp_path):
         "https://box.lan/group/app",
         "https://git.home.arpa/group/app",
         "https://[::1]/group/app",
+        "https://nas.local./group/app",
+        "https://localhost./group/app",
+        "https://gitlab./group/app",
+        "https://127.1/group/app",
+        "https://192.168.1/group/app",
+        "https://0x7f.0.0.1/group/app",
+        "https://git.corp/group/app",
+        "git@localhost.:group/app",
     ],
 )
 def test_no_source_line_for_an_http_remote_on_a_private_host(script, tmp_path, remote):
@@ -103,6 +111,10 @@ def test_no_source_line_for_an_http_remote_on_a_private_host(script, tmp_path, r
 def test_a_path_parameter_is_dropped_and_a_malformed_remote_gives_no_line(script, tmp_path):
     repo = _repo(tmp_path, "https://github.com/owner/app;v=1")
     assert "- Source: https://github.com/owner/app\n" in script.space_readme_body(
+        "App", repo_dir=repo, package="app"
+    )
+    repo = _repo(tmp_path / "c", "https://github.com/group;x/app")
+    assert "- Source: https://github.com/group/app\n" in script.space_readme_body(
         "App", repo_dir=repo, package="app"
     )
     repo = _repo(tmp_path / "b", "https://[abc/owner/app")
@@ -133,3 +145,12 @@ def test_readme_keep_leaves_out_the_readme_only_when_the_space_has_one(script):
     assert script.upload_ignore_patterns(base, "keep", _Api(True), "me/s") == (*base, "README.md")
     assert script.upload_ignore_patterns(base, "keep", _Api(False), "me/s") == base
     assert script.upload_ignore_patterns(base, "write", _Api(True), "me/s") == base
+
+
+def test_source_and_no_source_exclude_each_other(script, monkeypatch):
+    monkeypatch.setattr(
+        "sys.argv",
+        ["deploy", "--space", "a/b", "--repo", ".", "--package", "p", "--source", "x", "--no-source"],
+    )
+    with pytest.raises(SystemExit):
+        script.main()

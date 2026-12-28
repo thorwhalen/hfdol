@@ -76,22 +76,36 @@ def source_url(repo_dir: pathlib.Path) -> str | None:
         path = parts.path[1:] if over_ssh else parts.path  # ssh://host/owner/repo
     if over_ssh and not _public_forge(host, path):
         return None  # a private machine's name and paths stay off the public page
-    path = path.split("?")[0].split("#")[0].split(";")[0].strip().strip("/")
+    path = path.split("?")[0].split("#")[0].strip().strip("/")
+    path = "/".join(segment.split(";")[0] for segment in path.split("/"))
     path = path[: -len(".git")] if path.lower().endswith(".git") else path
     return f"{scheme}://{host}/{path}" if path else None
 
 
-_PRIVATE_SUFFIXES = (".local", ".lan", ".internal", ".home.arpa", ".localhost")
+_PRIVATE_SUFFIXES = (
+    ".local",
+    ".lan",
+    ".internal",
+    ".home.arpa",
+    ".localhost",
+    ".corp",
+    ".home",
+    ".intranet",
+    ".private",
+)
 
 
 def _public_host(host: str) -> bool:
     """Whether ``host`` is a domain name, not an address, a bare name or a local suffix."""
-    host = host.lower().strip("[]")
+    host = host.lower().strip("[]").rstrip(".")
     try:
         ip_address(host)
         return False
     except ValueError:
         pass
+    last_label = host.rsplit(".", 1)[-1]
+    if last_label.isdigit() or last_label.startswith("0x"):
+        return False  # a short or hex form of an address (127.1, 0x7f.0.0.1)
     return "." in host and not host.endswith(_PRIVATE_SUFFIXES)
 
 
@@ -114,7 +128,7 @@ def space_readme_body(
     *,
     repo_dir: pathlib.Path,
     package: str,
-    source: str | None = _FROM_ORIGIN,
+    source: str | None | object = _FROM_ORIGIN,
 ) -> str:
     """The Space page: the title, the source repo, the package.
 
@@ -187,12 +201,13 @@ def main() -> None:
         default=[],
         help="A 'pre-cache' shell command to RUN in the Dockerfile (repeatable).",
     )
-    ap.add_argument(
+    source_group = ap.add_mutually_exclusive_group()
+    source_group.add_argument(
         "--source",
         default=None,
         help="Source address for the README (default: the origin remote's).",
     )
-    ap.add_argument(
+    source_group.add_argument(
         "--no-source", action="store_true", help="Leave the source line out."
     )
     ap.add_argument(
@@ -202,6 +217,8 @@ def main() -> None:
         help="'keep' leaves a README the Space already has as it is (default: write).",
     )
     args = ap.parse_args()
+    if args.source is not None and not args.source.strip():
+        ap.error("--source needs an address (or use --no-source)")
 
     repo_dir = pathlib.Path(args.repo).expanduser().resolve()
     staging_dir = pathlib.Path(
