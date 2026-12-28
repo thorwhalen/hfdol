@@ -131,8 +131,10 @@ version, or when system deps in the Dockerfile changed.
 * **Parameters:**
   * **repo_id** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – `owner/space-name`.
   * **token** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Write token; defaults to [`ensure_write_token()`](#hfdol.deploy.ensure_write_token).
-* **Return type:**
-  [`None`](https://docs.python.org/3/builtins/constants.html#None)
+* **Returns:**
+  The Space’s runtime as the request returned it. Its `stage` may still be
+  the one from before the reboot: pass it to [`wait_for_build()`](#hfdol.deploy.wait_for_build) as
+  `stale_stage`.
 
 ### hfdol.deploy.render_pypi_webapp_dockerfile(package, `*`, extras='web', version_spec='', python_version='3.12', api_module='webapp.api.main:app', port=7860, api_dir='webapp/api', ui_dist_dir='webapp/ui/dist', extra_run_lines=())
 
@@ -227,12 +229,12 @@ the local folder are NOT deleted unless you pass `delete_patterns`.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### hfdol.deploy.wait_for_build(repo_id, `*`, token=None, timeout=900, poll_interval=15, on_stage_change=None)
+### hfdol.deploy.wait_for_build(repo_id, `*`, token=None, timeout=900, poll_interval=15, on_stage_change=None, stale_stage=None, stale_polls=3)
 
 Poll Space status until it lands in a terminal state or times out.
 
 Terminal states: `RUNNING` (success); `BUILD_ERROR`, `RUNTIME_ERROR`,
-`CONFIG_ERROR`, `NO_APP_FILE`, `PAUSED`, `STOPPED` (failure). Any other
+`CONFIG_ERROR`, `NO_APP_FILE`, `PAUSED`, `STOPPED`, `DELETING` (failure). Any other
 stage, `RUNNING_BUILDING` included, keeps it polling. Times out after
 `timeout` seconds.
 
@@ -241,6 +243,14 @@ stage, `RUNNING_BUILDING` included, keeps it polling. Times out after
   * **token** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Write token (read access also fine); defaults to env.
   * **timeout** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Max seconds to wait.
   * **poll_interval** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Seconds between polls.
+  * **stale_stage** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – 
+
+    The stage the Space was in before a reboot (see
+    [`factory_reboot()`](#hfdol.deploy.factory_reboot)). It is not taken as the outcome until the stage has
+    > changed once, or has been seen on `stale_polls` polls in a row (a rebuild that
+    > fails again with the same stage, between two polls).
+  * **stale_polls** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – How many polls in a row may show `stale_stage` before it is
+    taken as the outcome.
   * **on_stage_change** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`int`](https://docs.python.org/3/builtins/functions.html#int)], [`None`](https://docs.python.org/3/builtins/constants.html#None)]]) – Callback `(stage, elapsed_seconds) -> None`
     invoked each time the stage transitions. Default prints to stdout.
 * **Return type:**

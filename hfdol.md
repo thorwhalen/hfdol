@@ -1,4 +1,4 @@
-> built 2026-12-23 16:49 UTC from 22ef713 (main) · hfdol 0.1.25. Details: build_info.json
+> built 2026-12-28 05:47 UTC from 4bc52f7 (main) · hfdol 0.1.25. Details: build_info.json
 
 # index.html.md
 
@@ -525,8 +525,10 @@ version, or when system deps in the Dockerfile changed.
 * **Parameters:**
   * **repo_id** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – `owner/space-name`.
   * **token** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Write token; defaults to [`ensure_write_token()`](_autosummary/hfdol.html.md#hfdol.ensure_write_token).
-* **Return type:**
-  [`None`](https://docs.python.org/3/builtins/constants.html#None)
+* **Returns:**
+  The Space’s runtime as the request returned it. Its `stage` may still be
+  the one from before the reboot: pass it to [`wait_for_build()`](_autosummary/hfdol.html.md#hfdol.wait_for_build) as
+  `stale_stage`.
 
 ### hfdol.get_size(repo_id, `*`, unit_bytes=1073741824, repo_type)
 
@@ -637,12 +639,12 @@ the local folder are NOT deleted unless you pass `delete_patterns`.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### hfdol.wait_for_build(repo_id, `*`, token=None, timeout=900, poll_interval=15, on_stage_change=None)
+### hfdol.wait_for_build(repo_id, `*`, token=None, timeout=900, poll_interval=15, on_stage_change=None, stale_stage=None, stale_polls=3)
 
 Poll Space status until it lands in a terminal state or times out.
 
 Terminal states: `RUNNING` (success); `BUILD_ERROR`, `RUNTIME_ERROR`,
-`CONFIG_ERROR`, `NO_APP_FILE`, `PAUSED`, `STOPPED` (failure). Any other
+`CONFIG_ERROR`, `NO_APP_FILE`, `PAUSED`, `STOPPED`, `DELETING` (failure). Any other
 stage, `RUNNING_BUILDING` included, keeps it polling. Times out after
 `timeout` seconds.
 
@@ -651,6 +653,14 @@ stage, `RUNNING_BUILDING` included, keeps it polling. Times out after
   * **token** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Write token (read access also fine); defaults to env.
   * **timeout** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Max seconds to wait.
   * **poll_interval** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Seconds between polls.
+  * **stale_stage** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – 
+
+    The stage the Space was in before a reboot (see
+    [`factory_reboot()`](_autosummary/hfdol.html.md#hfdol.factory_reboot)). It is not taken as the outcome until the stage has
+    > changed once, or has been seen on `stale_polls` polls in a row (a rebuild that
+    > fails again with the same stage, between two polls).
+  * **stale_polls** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – How many polls in a row may show `stale_stage` before it is
+    taken as the outcome.
   * **on_stage_change** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`int`](https://docs.python.org/3/builtins/functions.html#int)], [`None`](https://docs.python.org/3/builtins/constants.html#None)]]) – Callback `(stage, elapsed_seconds) -> None`
     invoked each time the stage transitions. Default prints to stdout.
 * **Return type:**
@@ -1186,8 +1196,10 @@ version, or when system deps in the Dockerfile changed.
 * **Parameters:**
   * **repo_id** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – `owner/space-name`.
   * **token** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Write token; defaults to [`ensure_write_token()`](_autosummary/hfdol.deploy.html.md#hfdol.deploy.ensure_write_token).
-* **Return type:**
-  [`None`](https://docs.python.org/3/builtins/constants.html#None)
+* **Returns:**
+  The Space’s runtime as the request returned it. Its `stage` may still be
+  the one from before the reboot: pass it to [`wait_for_build()`](_autosummary/hfdol.deploy.html.md#hfdol.deploy.wait_for_build) as
+  `stale_stage`.
 
 ### hfdol.deploy.render_pypi_webapp_dockerfile(package, `*`, extras='web', version_spec='', python_version='3.12', api_module='webapp.api.main:app', port=7860, api_dir='webapp/api', ui_dist_dir='webapp/ui/dist', extra_run_lines=())
 
@@ -1282,12 +1294,12 @@ the local folder are NOT deleted unless you pass `delete_patterns`.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### hfdol.deploy.wait_for_build(repo_id, `*`, token=None, timeout=900, poll_interval=15, on_stage_change=None)
+### hfdol.deploy.wait_for_build(repo_id, `*`, token=None, timeout=900, poll_interval=15, on_stage_change=None, stale_stage=None, stale_polls=3)
 
 Poll Space status until it lands in a terminal state or times out.
 
 Terminal states: `RUNNING` (success); `BUILD_ERROR`, `RUNTIME_ERROR`,
-`CONFIG_ERROR`, `NO_APP_FILE`, `PAUSED`, `STOPPED` (failure). Any other
+`CONFIG_ERROR`, `NO_APP_FILE`, `PAUSED`, `STOPPED`, `DELETING` (failure). Any other
 stage, `RUNNING_BUILDING` included, keeps it polling. Times out after
 `timeout` seconds.
 
@@ -1296,6 +1308,14 @@ stage, `RUNNING_BUILDING` included, keeps it polling. Times out after
   * **token** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Write token (read access also fine); defaults to env.
   * **timeout** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Max seconds to wait.
   * **poll_interval** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Seconds between polls.
+  * **stale_stage** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – 
+
+    The stage the Space was in before a reboot (see
+    [`factory_reboot()`](_autosummary/hfdol.deploy.html.md#hfdol.deploy.factory_reboot)). It is not taken as the outcome until the stage has
+    > changed once, or has been seen on `stale_polls` polls in a row (a rebuild that
+    > fails again with the same stage, between two polls).
+  * **stale_polls** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – How many polls in a row may show `stale_stage` before it is
+    taken as the outcome.
   * **on_stage_change** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`int`](https://docs.python.org/3/builtins/functions.html#int)], [`None`](https://docs.python.org/3/builtins/constants.html#None)]]) – Callback `(stage, elapsed_seconds) -> None`
     invoked each time the stage transitions. Default prints to stdout.
 * **Return type:**
@@ -1336,20 +1356,20 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-23 16:49 UTC** from commit 22ef713 on branch main, for **hfdol 0.1.25** (from pyproject.toml).
+This documentation was built on **2026-12-28 05:47 UTC** from commit 4bc52f7 on branch main, for **hfdol 0.1.25** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.1.25) is ahead of the latest release on PyPI (0.1.24): these docs describe unreleased code.
+- The documented version (0.1.25) is behind the latest release on PyPI (0.1.26): `pip install hfdol` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 22ef713507f53ac22861ec9cd308c421dfee3a4e |
+| Commit              | 4bc52f77a89cd4cb92f0a93b42e69543f8d1a9ca |
 | Branch              | main                                     |
-| Tags at this commit | 0.1.25                                   |
+| Tags at this commit | none                                     |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/thorwhalen/hfdol      |
 
@@ -1358,15 +1378,15 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/hfdol                                                              |
-| Run          | 51386013510                                                                   |
+| Run          | 52234101872                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | e59c76f5be365c8fb4ed6ec810e4a14b8c8d29e9 (in the history of the built commit) |
+| Event commit | 4bc52f77a89cd4cb92f0a93b42e69543f8d1a9ca (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.30  |
+| epythet  | 0.2.36  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -1385,14 +1405,14 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.1.24, older than the documented version (0.1.25).
+Latest release: 0.1.26, newer than the documented version (0.1.25).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/hfdol && cd hfdol
-git checkout 22ef713507f53ac22861ec9cd308c421dfee3a4e
-pip install "epythet==0.2.30"
+git checkout 4bc52f77a89cd4cb92f0a93b42e69543f8d1a9ca
+pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 
