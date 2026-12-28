@@ -45,3 +45,49 @@ def test_terminal_stages_stop_at_once(monkeypatch, stage):
     result = _wait(monkeypatch, ["BUILDING", stage, "RUNNING"])
     assert result.final_stage == stage
     assert not result.succeeded and not result.timed_out
+
+
+
+def test_deleting_is_terminal(monkeypatch):
+    result = _wait(monkeypatch, ["DELETING", "RUNNING"])
+    assert result.final_stage == "DELETING"
+    assert not result.succeeded and not result.timed_out
+
+
+@pytest.mark.parametrize("stale", ["RUNNING", "PAUSED", "STOPPED", "BUILD_ERROR"])
+def test_a_stage_from_before_the_reboot_is_not_the_outcome(monkeypatch, stale):
+    monkeypatch.setattr(
+        huggingface_hub, "HfApi", _fake_api([stale, stale, "BUILDING", "RUNNING"])
+    )
+    monkeypatch.setattr(deploy.time, "sleep", lambda s: None)
+    result = deploy.wait_for_build(
+        "me/space", token="t", timeout=60, on_stage_change=lambda *a: None, stale_stage=stale
+    )
+    assert result.final_stage == "RUNNING" and result.succeeded
+
+
+@pytest.mark.parametrize("stage", [None, "SOME_NEW_STAGE"])
+def test_a_stage_in_neither_set_keeps_polling(monkeypatch, stage):
+    result = _wait(monkeypatch, [stage, "BUILDING", "RUNNING"])
+    assert result.final_stage == "RUNNING"
+
+
+def test_every_stage_of_huggingface_hub_is_classified():
+    from huggingface_hub import SpaceStage
+
+    classified = deploy._SUCCEEDED_STAGES | deploy._FAILED_STAGES | deploy._INTERMEDIATE_STAGES
+    assert {s.value for s in SpaceStage} <= classified
+
+
+def test_factory_reboot_returns_the_runtime_of_the_request(monkeypatch):
+    runtime = types.SimpleNamespace(stage="RUNNING")
+
+    class _Api:
+        def __init__(self, token=None):
+            pass
+
+        def restart_space(self, repo_id, factory_reboot=False):
+            return runtime
+
+    monkeypatch.setattr(huggingface_hub, "HfApi", _Api)
+    assert deploy.factory_reboot("me/space", token="t") is runtime

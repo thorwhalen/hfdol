@@ -189,7 +189,7 @@ def upload_app_dir(
     print("Upload complete.")
 
 
-def factory_reboot(repo_id: str, *, token: Optional[str] = None) -> None:
+def factory_reboot(repo_id: str, *, token: Optional[str] = None):
     """Trigger a from-scratch rebuild of the Space (busts Docker layer cache).
 
     A normal restart reuses cached Docker layers. A factory reboot blows the
@@ -198,13 +198,17 @@ def factory_reboot(repo_id: str, *, token: Optional[str] = None) -> None:
 
     :param repo_id: ``owner/space-name``.
     :param token: Write token; defaults to :func:`ensure_write_token`.
+    :returns: The Space's runtime as the request returned it. Its ``stage`` may still be
+        the one from before the reboot: pass it to :func:`wait_for_build` as
+        ``stale_stage``.
     """
     from huggingface_hub import HfApi
 
     api = HfApi(token=_resolve_token(token))
     print(f"Triggering factory reboot of {repo_id} ...")
-    api.restart_space(repo_id, factory_reboot=True)
+    runtime = api.restart_space(repo_id, factory_reboot=True)
     print(f"Reboot signaled. Logs: https://huggingface.co/spaces/{repo_id}/logs")
+    return runtime
 
 
 # Space runtime stages (huggingface_hub.SpaceStage) at which waiting ends; any
@@ -218,8 +222,11 @@ _FAILED_STAGES = frozenset(
         "NO_APP_FILE",
         "PAUSED",
         "STOPPED",
+        "DELETING",
     }
 )
+# Stages on the way to one of the above (any stage in neither set also keeps the wait going)
+_INTERMEDIATE_STAGES = frozenset({"BUILDING", "RUNNING_BUILDING", "APP_STARTING"})
 
 
 @dataclass
@@ -243,11 +250,12 @@ def wait_for_build(
     timeout: int = DFLT_BUILD_TIMEOUT,
     poll_interval: int = DFLT_POLL_INTERVAL,
     on_stage_change: Optional[Callable[[str, int], None]] = None,
+    stale_stage: Optional[str] = None,
 ) -> BuildResult:
     """Poll Space status until it lands in a terminal state or times out.
 
     Terminal states: ``RUNNING`` (success); ``BUILD_ERROR``, ``RUNTIME_ERROR``,
-    ``CONFIG_ERROR``, ``NO_APP_FILE``, ``PAUSED``, ``STOPPED`` (failure). Any other
+    ``CONFIG_ERROR``, ``NO_APP_FILE``, ``PAUSED``, ``STOPPED``, ``DELETING`` (failure). Any other
     stage, ``RUNNING_BUILDING`` included, keeps it polling. Times out after
     ``timeout`` seconds.
 
@@ -255,6 +263,10 @@ def wait_for_build(
     :param token: Write token (read access also fine); defaults to env.
     :param timeout: Max seconds to wait.
     :param poll_interval: Seconds between polls.
+    :param stale_stage: The stage the Space was in before a reboot (see
+        :func:`factory_reboot`). It is not taken as the outcome until the stage has
+        changed once; a reboot that ends in the very stage it began in, without the
+        poll seeing another, times out.
     :param on_stage_change: Callback ``(stage, elapsed_seconds) -> None``
         invoked each time the stage transitions. Default prints to stdout.
     :returns: :class:`BuildResult`.
@@ -279,7 +291,11 @@ def wait_for_build(
             on_stage_change(stage, elapsed)
             seen.append(stage)
             last = stage
-        if stage in _SUCCEEDED_STAGES or stage in _FAILED_STAGES:
+        if stale_stage is not None and stage != stale_stage:
+            stale_stage = None  # the reboot has begun: from here a stage is the outcome
+        if stale_stage is None and (
+            stage in _SUCCEEDED_STAGES or stage in _FAILED_STAGES
+        ):
             return BuildResult(stage, int(time.time() - started), False, seen)
         time.sleep(poll_interval)
 
@@ -339,10 +355,15 @@ def deploy_webapp(
     )
     if not rebuild:
         return None
-    factory_reboot(repo_id, token=tok)
+    runtime = factory_reboot(repo_id, token=tok)
     if not wait:
         return None
-    result = wait_for_build(repo_id, token=tok, timeout=timeout)
+    result = wait_for_build(
+        repo_id,
+        token=tok,
+        timeout=timeout,
+        stale_stage=getattr(runtime, "stage", None),
+    )
     if result.succeeded:
         space_url = f"https://{repo_id.replace('/', '-')}.hf.space/"
         print(f"\nSpace is live: {space_url}")
