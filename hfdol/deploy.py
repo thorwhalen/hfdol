@@ -227,7 +227,9 @@ _FAILED_STAGES = frozenset(
     }
 )
 # Stages on the way to one of the above (any stage in neither set also keeps the wait going)
-_INTERMEDIATE_STAGES = frozenset({"BUILDING", "RUNNING_BUILDING", "APP_STARTING"})
+_INTERMEDIATE_STAGES = frozenset(
+    {"BUILDING", "RUNNING_BUILDING", "APP_STARTING", "RUNNING_APP_STARTING"}
+)
 
 
 @dataclass
