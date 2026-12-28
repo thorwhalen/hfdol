@@ -80,3 +80,94 @@ def test_an_http_remote_with_a_port_stays_http(script, tmp_path):
     assert "- Source: http://git.example.com:8080/group/app\n" in script.space_readme_body(
         "App", repo_dir=repo, package="app"
     )
+
+
+@pytest.mark.parametrize(
+    "remote",
+    [
+        "https://192.168.1.5/group/app.git",
+        "http://localhost:3000/group/app",
+        "https://gitlab/group/app",
+        "https://git.corp.internal/group/app",
+        "https://nas.local/group/app",
+        "https://box.lan/group/app",
+        "https://git.home.arpa/group/app",
+        "https://[::1]/group/app",
+        "https://nas.local./group/app",
+        "https://localhost./group/app",
+        "https://gitlab./group/app",
+        "https://127.1/group/app",
+        "https://192.168.1/group/app",
+        "https://0x7f.0.0.1/group/app",
+        "https://git.corp/group/app",
+        "git@localhost.:group/app",
+        "https://nas.localdomain/group/app",
+        "https://box.tail1234.ts.net/group/app",
+        "https://git.test/group/app",
+        "https://nas.local\u3002/group/app",
+        "https://[v1.fe80::a]/group/app",
+    ],
+)
+def test_no_source_line_for_an_http_remote_on_a_private_host(script, tmp_path, remote):
+    body = script.space_readme_body("App", repo_dir=_repo(tmp_path, remote), package="app")
+    assert "Source" not in body
+
+
+def test_a_path_parameter_is_dropped_and_a_malformed_remote_gives_no_line(script, tmp_path):
+    repo = _repo(tmp_path, "https://github.com/owner/app;v=1")
+    assert "- Source: https://github.com/owner/app\n" in script.space_readme_body(
+        "App", repo_dir=repo, package="app"
+    )
+    repo = _repo(tmp_path / "c", "https://github.com/group;x/app")
+    assert "- Source: https://github.com/group/app\n" in script.space_readme_body(
+        "App", repo_dir=repo, package="app"
+    )
+    repo = _repo(tmp_path / "b", "https://[abc/owner/app")
+    assert "Source" not in script.space_readme_body("App", repo_dir=repo, package="app")
+
+
+def test_a_given_source_wins_and_none_leaves_the_line_out(script, tmp_path):
+    repo = _repo(tmp_path, "https://github.com/owner/app.git")
+    given = script.space_readme_body(
+        "App", repo_dir=repo, package="app", source="https://example.org/mirror/app"
+    )
+    assert "- Source: https://example.org/mirror/app\n" in given
+    assert "Source" not in script.space_readme_body(
+        "App", repo_dir=repo, package="app", source=None
+    )
+
+
+def test_readme_keep_leaves_out_the_readme_only_when_the_space_has_one(script):
+    class _Api:
+        def __init__(self, has):
+            self.has = has
+
+        def file_exists(self, repo_id, filename, *, repo_type):
+            assert (filename, repo_type) == ("README.md", "space")
+            return self.has
+
+    base = ("a/**",)
+    assert script.upload_ignore_patterns(base, "keep", _Api(True), "me/s") == (*base, "README.md")
+    assert script.upload_ignore_patterns(base, "keep", _Api(False), "me/s") == base
+    assert script.upload_ignore_patterns(base, "write", _Api(True), "me/s") == base
+
+
+@pytest.mark.parametrize(
+    "options, message",
+    [(["--source", "x", "--no-source"], "not allowed with"), (["--source", " "], "needs an address")],
+)
+def test_source_options_are_checked_before_anything_runs(script, monkeypatch, capsys, options, message):
+    monkeypatch.setattr(
+        "sys.argv", ["deploy", "--space", "a/b", "--repo", ".", "--package", "p", *options]
+    )
+    monkeypatch.setattr(script, "build_ui", lambda repo_dir: pytest.fail("ran"))
+    with pytest.raises(SystemExit) as exit_:
+        script.main()
+    assert exit_.value.code == 2 and message in capsys.readouterr().err
+
+
+def test_a_trailing_dot_and_empty_path_segments_are_dropped(script, tmp_path):
+    repo = _repo(tmp_path, "https://github.com./owner//app/;x")
+    assert "- Source: https://github.com/owner/app\n" in script.space_readme_body(
+        "App", repo_dir=repo, package="app"
+    )

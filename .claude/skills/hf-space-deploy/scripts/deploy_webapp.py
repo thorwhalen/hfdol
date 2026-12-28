@@ -27,11 +27,16 @@ from ipaddress import ip_address
 from urllib.parse import urlsplit
 
 from hfdol.deploy import (
+    DFLT_IGNORE_PATTERNS,
+    _resolve_token,
     deploy_webapp,
     render_pypi_webapp_dockerfile,
     render_space_readme,
     stage_webapp,
 )
+
+
+_FROM_ORIGIN = object()  # "take the source from the origin remote"
 
 
 def source_url(repo_dir: pathlib.Path) -> str | None:
@@ -49,17 +54,20 @@ def source_url(repo_dir: pathlib.Path) -> str | None:
     scp = re.match(r"^[\w.-]+@([^:/@\[\]]+):(.+)$", remote)  # git@host:owner/repo
     if scp:
         host, path = scp.groups()
+        host = host.rstrip(".")
         over_ssh = True
     else:
-        parts = urlsplit(remote)
         try:
+            parts = urlsplit(remote)
             port = parts.port
-        except ValueError:  # a malformed port
+        except ValueError:  # a malformed address or port
             return None
         given = parts.scheme.lower()
         if given not in ("http", "https", "ssh", "git") or not parts.hostname:
             return None
-        host = parts.hostname  # no user, password or token
+        host = (parts.hostname or "").rstrip(".")  # no user, password or token
+        if not _public_host(host):
+            return None  # a private machine's name stays off the public page
         over_ssh = given in ("ssh", "git")
         if not over_ssh:
             if ":" in host:
@@ -70,29 +78,93 @@ def source_url(repo_dir: pathlib.Path) -> str | None:
     if over_ssh and not _public_forge(host, path):
         return None  # a private machine's name and paths stay off the public page
     path = path.split("?")[0].split("#")[0].strip().strip("/")
+    segments = (segment.split(";")[0] for segment in path.split("/"))
+    path = "/".join(segment for segment in segments if segment)
     path = path[: -len(".git")] if path.lower().endswith(".git") else path
     return f"{scheme}://{host}/{path}" if path else None
 
 
-def _public_forge(host: str, path: str) -> bool:
-    """Whether an ssh remote looks like a hosted forge (a domain, an ``owner/repo``
-    path) rather than a machine of one's own (a bare name, an address, a full path)."""
+_PRIVATE_SUFFIXES = (
+    ".local",
+    ".lan",
+    ".internal",
+    ".home.arpa",
+    ".localhost",
+    ".corp",
+    ".home",
+    ".intranet",
+    ".private",
+    ".localdomain",
+    ".ts.net",
+    ".test",
+    ".example",
+    ".invalid",
+)
+
+
+def _plain_host(host: str) -> str:
+    """``host`` lower-cased, without brackets, with every kind of dot read as a dot, and
+    without a trailing one."""
+    for dot in "\u3002\uff0e\uff61":
+        host = host.replace(dot, ".")
+    return host.lower().strip("[]").rstrip(".")
+
+
+def _public_host(host: str) -> bool:
+    """Whether ``host`` is a domain name, not an address, a bare name or a local suffix."""
+    host = _plain_host(host)
+    if ":" in host:
+        return False  # an IPv6 address, in any form
     try:
         ip_address(host)
         return False
     except ValueError:
         pass
-    return "." in host and not path.startswith(("/", "~"))
+    last_label = host.rsplit(".", 1)[-1]
+    if last_label.isdigit() or last_label.startswith("0x"):
+        return False  # a short or hex form of an address (127.1, 0x7f.0.0.1)
+    return "." in host and not host.endswith(_PRIVATE_SUFFIXES)
 
 
-def space_readme_body(title: str, *, repo_dir: pathlib.Path, package: str) -> str:
-    """The Space page: the title, the source repo (when it has a remote), the package."""
+def _public_forge(host: str, path: str) -> bool:
+    """Whether an ssh remote looks like a hosted forge (a domain, an ``owner/repo``
+    path) rather than a machine of one's own (a bare name, an address, a full path)."""
+    return _public_host(host) and not path.startswith(("/", "~"))
+
+
+def upload_ignore_patterns(patterns, readme: str, api, space: str) -> tuple:
+    """``patterns``, plus ``README.md`` for ``readme="keep"`` when the Space has one."""
+    patterns = tuple(patterns)
+    if readme == "keep" and api.file_exists(space, "README.md", repo_type="space"):
+        return (*patterns, "README.md")
+    return patterns
+
+
+def space_readme_body(
+    title: str,
+    *,
+    repo_dir: pathlib.Path,
+    package: str,
+    source: str | None | object = _FROM_ORIGIN,
+) -> str:
+    """The Space page: the title, the source repo, the package.
+
+    ``source`` is the address to show; by default the one of the repo's ``origin`` remote
+    (when it has a public one); ``None`` leaves the line out.
+    """
     lines = [f"# {title}", ""]
-    source = source_url(repo_dir)
+    if source is _FROM_ORIGIN:
+        source = source_url(repo_dir)
     if source:
         lines.append(f"- Source: {source}")
     lines.append(f"- Package: https://pypi.org/project/{package}/")
     return "\n".join(lines) + "\n"
+
+
+def _hf_api():
+    from huggingface_hub import HfApi
+
+    return HfApi(token=_resolve_token(None))
 
 
 def build_ui(repo_dir: pathlib.Path) -> None:
@@ -146,7 +218,24 @@ def main() -> None:
         default=[],
         help="A 'pre-cache' shell command to RUN in the Dockerfile (repeatable).",
     )
+    source_group = ap.add_mutually_exclusive_group()
+    source_group.add_argument(
+        "--source",
+        default=None,
+        help="Source address for the README (default: the origin remote's).",
+    )
+    source_group.add_argument(
+        "--no-source", action="store_true", help="Leave the source line out."
+    )
+    ap.add_argument(
+        "--readme",
+        choices=["write", "keep"],
+        default="write",
+        help="'keep' leaves a README the Space already has as it is (default: write).",
+    )
     args = ap.parse_args()
+    if args.source is not None and not args.source.strip():
+        ap.error("--source needs an address (or use --no-source)")
 
     repo_dir = pathlib.Path(args.repo).expanduser().resolve()
     staging_dir = pathlib.Path(
@@ -169,7 +258,14 @@ def main() -> None:
         ),
         readme_text=render_space_readme(
             title=title,
-            body=space_readme_body(title, repo_dir=repo_dir, package=args.package),
+            body=space_readme_body(
+                title,
+                repo_dir=repo_dir,
+                package=args.package,
+                source=None
+                if args.no_source
+                else (args.source.strip() if args.source else _FROM_ORIGIN),
+            ),
         ),
     )
 
@@ -177,6 +273,12 @@ def main() -> None:
         repo_id=args.space,
         source_dir=staging_dir,
         message=args.message,
+        ignore_patterns=upload_ignore_patterns(
+            DFLT_IGNORE_PATTERNS,
+            args.readme,
+            _hf_api() if args.readme == "keep" else None,
+            args.space,
+        ),
         rebuild=not args.no_restart,
         wait=not args.no_wait,
         timeout=args.timeout,
